@@ -43,6 +43,11 @@
     };
   };
 
+  environment.etc."xdg/powerdevilrc".text = ''
+    [AC][SuspendAndShutdown]
+    AutoSuspendAction=0
+  '';
+
   programs.coolercontrol.enable = true;
   boot.kernelModules = [ "nct6687" ]; # ASROCK B850 livemixer wifi fan control chip
   boot.extraModulePackages = [ config.boot.kernelPackages.nct6687d ];
