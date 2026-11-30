@@ -18,6 +18,51 @@ let
     sway = "sway";
     yazi = "yazi";
   };
+
+  euroOfficeFonts = pkgs.symlinkJoin {
+    name = "euro-office-fonts";
+    paths =
+      (builtins.filter (
+        p:
+        let
+          pname = p.pname or "";
+        in
+        pname != "noto-fonts-cjk-sans" && pname != "noto-fonts-cjk-serif"
+      ) osConfig.fonts.packages)
+      ++ [
+        (pkgs.noto-fonts-cjk-sans.override { static = true; })
+        (pkgs.noto-fonts-cjk-serif.override { static = true; })
+      ];
+  };
+
+  euroOfficeFontsDir = pkgs.runCommand "euro-office-fonts-dir" { } ''
+    mkdir -p $out
+    find -L ${euroOfficeFonts} -type f \( -iname '*.ttf' -o -iname '*.ttc' -o -iname '*.otf' \) -print0 \
+      | while IFS= read -r -d "" file; do
+          cp -L --update=none "$file" "$out/"
+        done
+  '';
+
+  # Euro-Office ignores fontconfig and skips symlinks in /usr/share/fonts, and
+  # handles static CJK collections more reliably than variable .otf.ttc fonts.
+  euroOfficeDesktopEditors = pkgs.euro-office-desktopeditors.override {
+    noto-fonts-cjk-sans = pkgs.noto-fonts-cjk-sans.override { static = true; };
+    buildFHSEnv =
+      f:
+      pkgs.buildFHSEnv (
+        finalAttrs:
+        let
+          base = if builtins.isFunction f then f finalAttrs else f;
+        in
+        base
+        // {
+          extraBuildCommands = (base.extraBuildCommands or "") + ''
+            rm -rf $out/usr/share/fonts
+            ln -s ${euroOfficeFontsDir} $out/usr/share/fonts
+          '';
+        }
+      );
+  };
 in
 {
   home.username = "finn";
@@ -235,7 +280,7 @@ in
     clock-rs
     darktable
     densify # wrapper around ghostscript
-    euro-office-desktopeditors
+    euroOfficeDesktopEditors
     gcc
     ghostscript
     gimp
