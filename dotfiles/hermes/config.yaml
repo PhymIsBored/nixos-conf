@@ -89,7 +89,7 @@ approvals:
     - '*>*gemini/config/config.json*'
     - '*sed*-i*gemini/config/config.json*'
     - '*tee*gemini/config/config.json*'
-  mode: off
+  mode: false
   single_query_mode: deny
   unattended_mode: deny
 auxiliary:
@@ -100,29 +100,10 @@ auxiliary:
     model: anthropic.claude-haiku-5-5
     provider: upb
     timeout: 20
-  background_review:
-    model: gwdg.glm-5.3
-    provider: upb
-  compression:
-    model: gwdg.glm-5.3
-    provider: upb
-  memory_query_rewrite:
-    model: kiconnect.qwen3.8-27b
-    provider: upb
-  title_generation:
-    model: kiconnect.qwen3.8-27b
-    provider: upb
-  vision:
-    model: anthropic.claude-haiku-5-5
-    provider: upb
 browser:
   cloud_provider: local
 computer_use:
   backend: cua
-delegation:
-  max_concurrent_children: 8
-  model: gwdg.deepseek-v4.1-flash-1017
-  provider: upb
 display:
   busy_input_mode: queue
   details_mode: expanded
@@ -139,9 +120,6 @@ display:
   skin: default
   timestamps: true
   vim_mode: true
-fallback_providers:
-  - model: anthropic/claude-haiku-5.5
-    provider: openrouter
 gateway:
   service_install_choice: decline
 known_builtin_toolsets:
@@ -231,6 +209,6 @@ telemetry:
     offer_version: 2
     send: false
 video_gen:
-  model: google/veo-3.1-lite
+  model: heygen/heygen-video-1
   provider: openrouter
-_config_version: 54
+_config_version: 55
