@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ./networkmanager-profiles.nix
@@ -25,4 +25,14 @@
     "/run/secrets"
     "/run/secrets.d"
   ];
+
+  # BindReadOnlyPaths resolves /run/secrets once at service start, so sops-nix
+  # pruning the old /run/secrets.d/<gen> directory on switch leaves a running
+  # wpa_supplicant with an empty /run/secrets mount until it restarts.
+  system.activationScripts.refreshWpaSupplicantSecrets = lib.stringAfter [ "setupSecrets" ] ''
+    if [ -d /run/systemd/system ] && ${pkgs.systemd}/bin/systemctl is-active --quiet wpa_supplicant.service; then
+      ${pkgs.systemd}/bin/systemctl --no-block try-restart wpa_supplicant.service \
+        || echo "warning: failed to restart wpa_supplicant.service after secret rotation" >&2
+    fi
+  '';
 }

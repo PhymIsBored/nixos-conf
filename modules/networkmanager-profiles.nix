@@ -1,6 +1,8 @@
 { config, pkgs, ... }:
 {
-  # Shared Wi-Fi and VPN profiles for both NetworkManager Wi-Fi backends.
+  # Shared Wi-Fi settings and profiles for both NetworkManager Wi-Fi backends.
+  boot.kernelParams = [ "cfg80211.ieee80211_regdom=DE" ];
+
   sops.templates."eduroam" = {
     content = ''
       [802-1x]
@@ -10,6 +12,7 @@
       eap=tls
       identity=${config.sops.placeholder."eduroam/identity"}
       private-key=${config.sops.secrets."eduroam/client_cert.key.pem".path}
+      private-key-password-flags=4
 
       [connection]
       id=eduroam
