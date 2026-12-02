@@ -65,6 +65,6 @@
     liquidctl
     lm_sensors
     lmstudio
-    nvtopPackages.nvidia
+    nvtop
   ];
 }
