@@ -100,6 +100,8 @@ auxiliary:
     model: anthropic.claude-haiku-5-5
     provider: upb
     timeout: 20
+  vision:
+    timeout: 420
 browser:
   cloud_provider: local
 computer_use:
