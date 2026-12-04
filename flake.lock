@@ -86,6 +86,26 @@
         "type": "github"
       }
     },
+    "imgdedup": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796313103,
+        "narHash": "sha256-iaoSFbdjTX4jdcOZN32OXqAGpTo4MRE0AU+vSxu1T9M=",
+        "owner": "PhymIsBored",
+        "repo": "imgdedup",
+        "rev": "ea4e19dfd6fd1df51ee0cbd6423734970be156de",
+        "type": "github"
+      },
+      "original": {
+        "owner": "PhymIsBored",
+        "repo": "imgdedup",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792502884,
@@ -186,6 +206,7 @@
       "inputs": {
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
+        "imgdedup": "imgdedup",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-master": "nixpkgs-master",
         "sops-nix": "sops-nix"

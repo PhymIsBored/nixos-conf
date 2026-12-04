@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   pkgs,
   lib,
   ...
@@ -43,4 +44,8 @@
       )
     '';
   };
+
+  environment.systemPackages = [
+    inputs.imgdedup.packages.${pkgs.stdenv.hostPlatform.system}.dl
+  ];
 }
