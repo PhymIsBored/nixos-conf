@@ -195,8 +195,7 @@ providers:
     key_env: UPB_API_KEY
   lmstudio:
     transport: chat_completions
-    base_url: http://localhost:1234/v1
-    default_model: qwen3.8-27b
+    default_model: qwen4-35b-a3b
 security:
   protected_instruction_files: true
   redact_secrets: true
@@ -213,4 +212,4 @@ telemetry:
 video_gen:
   model: heygen/heygen-video-1
   provider: openrouter
-_config_version: 55
+_config_version: 56
