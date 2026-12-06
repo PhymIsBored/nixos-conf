@@ -16,6 +16,7 @@
     ../../modules/faf.nix
     ../../modules/beyond-all-reason.nix
     ../../modules/bar-native.nix
+    ../../modules/deadband.nix
     ../../modules/virtualisation.nix
     ../../modules/speech-transcription.nix
     ../../modules/speech-tts.nix
@@ -61,6 +62,8 @@
   };
 
   programs.bar-native.enable = true;
+
+  programs.deadband.enable = true;
 
   environment.systemPackages = with pkgs; [
     inputs.imgdedup.packages.${pkgs.stdenv.hostPlatform.system}.dl-cuda
