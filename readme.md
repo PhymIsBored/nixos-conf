@@ -2,6 +2,8 @@
 
 [Module documentation >](modules.md)
 
+[Installing NixOS with Disko >](install.md)
+
 # Formatting and Git hooks
 
 Home Manager installs the formatters and Betterleaks and enables the pre-commit hook for `~/nixos-conf`. The hook formats staged Nix and Python files with treefmt and scans staged changes with Betterleaks. If formatting changes files, review and stage the changes before retrying the commit.
