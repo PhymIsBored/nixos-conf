@@ -8,7 +8,8 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/wifi_iwd.nix
+    #../../modules/wifi_iwd.nix
+    ../../modules/wifi_wpa.nix
     ../../modules/steam.nix
     ../../modules/netbird.nix
   ];
