@@ -22,7 +22,7 @@
     ../../modules/speech-tts.nix
   ];
 
-  disko.devices.disk.main.device = "/dev/disk/by-id/REPLACE_WITH_YOUR_DISK_ID";
+  disko.devices.disk.main.device = "/dev/disk/by-id/nvme-CT4000T700SSD3_2515E9B4E596";
 
   networking = {
     hostName = "desknix";
