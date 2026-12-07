@@ -2,7 +2,7 @@
 
 [< back to readme](readme.md)
 
-This branch uses [disko](https://github.com/nix-community/disko) (`modules/disko-btrfs-luks.nix`) to declaratively partition, encrypt, format, and mount the target disk before installing NixOS.
+This repository uses [disko](https://github.com/nix-community/disko) (`modules/disko-btrfs-luks.nix`) to declaratively partition, encrypt, format, and mount the target disk before installing NixOS.
 
 ## Disk layout
 
@@ -17,7 +17,7 @@ This branch uses [disko](https://github.com/nix-community/disko) (`modules/disko
   - `@home-snapshots` -> `/home/.snapshots`
   - `@steam` -> `/home/finn/.local/share/Steam`
 
-Swap is provided by `zramSwap` in `base.nix` (no disk swap partition).
+Swap is provided by `zramSwap` in `modules/disko-btrfs-luks.nix` (no disk swap partition).
 
 ## 1. Boot the NixOS live ISO
 
@@ -32,10 +32,10 @@ Swap is provided by `zramSwap` in `base.nix` (no disk swap partition).
    ```
 4. Connect to the internet (Ethernet works automatically; on the graphical ISO use NetworkManager, or `nmtui` / `wpa_cli` on the minimal ISO).
 
-## 2. Clone the `disko` branch and find the target disk
+## 2. Clone the repository and find the target disk
 
 ```bash
-nix-shell -p git --run "git clone -b disko https://github.com/PhymIsBored/nixos-conf.git /tmp/nixos-conf"
+nix-shell -p git --run "git clone https://github.com/PhymIsBored/nixos-conf.git /tmp/nixos-conf"
 cd /tmp/nixos-conf
 ```
 
@@ -53,11 +53,18 @@ Edit the host file for the machine you are installing:
 - Laptop (`lapnix`): `hosts/laptop/laptop.nix`
 - Desktop (`desknix`): `hosts/desktop/desktop.nix`
 
-Replace the placeholder with your disk's `by-id` path:
+Ensure the host imports `../../modules/disko-btrfs-luks.nix` and sets its disk's `by-id` path:
 
 ```nix
+imports = [
+  # ...
+  ../../modules/disko-btrfs-luks.nix
+];
+
 disko.devices.disk.main.device = "/dev/disk/by-id/<your-disk-id>";
 ```
+
+If migrating a host from an older non-disko install (such as `lapnix`), also remove the legacy `fileSystems`, `boot.initrd.luks.devices`, and `swapDevices` entries from `hosts/<host>/hardware-configuration.nix` so they don't conflict with disko.
 
 *(If installing on different hardware than the existing desktop or laptop, also inspect `nixos-generate-config --no-filesystems --show-hardware-config` and update kernel modules / CPU microcode in `hosts/<host>/hardware-configuration.nix`.)*
 

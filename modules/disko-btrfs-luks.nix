@@ -88,6 +88,8 @@ in
   # Required because sops.age.keyFile lives inside /home/${username}/.config/sops/age/keys.txt
   fileSystems."/home".neededForBoot = true;
 
+  zramSwap.enable = true;
+
   # Ensure user ownership on directories that systemd may create before first login
   # when mounting the @steam subvolume inside /home/${username}.
   systemd.tmpfiles.rules = [

@@ -8,6 +8,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ../../modules/disko-btrfs-luks.nix
     ../../modules/nvidia.nix
     ../../modules/wifi_iwd.nix
     ../../modules/steam.nix
