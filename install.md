@@ -19,8 +19,6 @@ This branch uses [disko](https://github.com/nix-community/disko) (`modules/disko
 
 Swap is provided by `zramSwap` in `base.nix` (no disk swap partition).
 
-> **Note:** `hosts/desktop/disko.nix` and `hosts/laptop/disko.nix` are unused legacy files; the active configuration lives in `modules/disko-btrfs-luks.nix` plus the per-host disk path in `hosts/<host>/<host>.nix`.
-
 ## 1. Boot the NixOS live ISO
 
 1. Boot the NixOS live ISO in **UEFI mode** (`systemd-boot` requires UEFI).
@@ -87,8 +85,10 @@ mount | grep /mnt
 ## 5. Install NixOS
 
 ```bash
-nixos-install --root /mnt --flake .#<host>
+nixos-install --root /mnt --flake .#<host> --option accept-flake-config true
 ```
+
+`--option accept-flake-config true` trusts the `nixConfig` in `flake.nix` so `nixos-install` uses the `cache.nixos-cuda.org` binary cache (required for `desknix` CUDA packages) instead of building them from source. Without that flag, Nix will prompt you interactively to allow the setting.
 
 When prompted at the end, set the `root` password.
 
