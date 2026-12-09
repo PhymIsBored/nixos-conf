@@ -34,6 +34,9 @@ input {
         tap
         natural-scroll
     }
+    mouse {
+        accel-profile "flat"
+    }
 }
 
 // Tighter than niri's defaults (gaps 16, focus-ring width 4). The `border`
