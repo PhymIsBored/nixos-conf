@@ -1,3 +1,11 @@
+# Override selected packages from `nixpkgs-master` (dotted attr paths supported).
+#
+# Usage in `imports`:
+#   # Override and install in `environment.systemPackages`:
+#   (import ./modules/master-overrides.nix [ "foo" "pkgSet.bar" ] { })
+#
+#   # Override only (when the package is already added elsewhere):
+#   (import ./modules/master-overrides.nix [ "lmstudio" ] { addToSystemPackages = false; })
 packages:
 {
   addToSystemPackages ? true,
@@ -17,7 +25,10 @@ in
     (
       final: prev:
       let
-        master = inputs.nixpkgs-master.legacyPackages.${prev.stdenv.hostPlatform.system};
+        master = import inputs.nixpkgs-master {
+          system = prev.stdenv.hostPlatform.system;
+          config = prev.config;
+        };
       in
       lib.updateManyAttrsByPath (map (path: {
         inherit path;
