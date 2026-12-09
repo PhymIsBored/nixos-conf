@@ -18,8 +18,7 @@ in
       defaultText = lib.literalExpression "pkgs.callPackage ./bar-native/package.nix { }";
       description = ''
         Native BAR Lobby package to install. By default it uses the host's
-        Nixpkgs, including its configuration and overlays. It does not replace
-        the existing bar or bar-lobby launchers.
+        Nixpkgs, including its configuration and overlays.
       '';
     };
   };

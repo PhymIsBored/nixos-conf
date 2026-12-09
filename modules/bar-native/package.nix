@@ -132,6 +132,16 @@ stdenvNoCC.mkDerivation {
     runHook postBuild
   '';
 
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+    mkdir -p "$TMPDIR/bar-native-tests/tests"
+    cp ${./native-spawn.cjs} "$TMPDIR/bar-native-tests/native-spawn.cjs"
+    cp ${./tests/native-spawn.test.cjs} "$TMPDIR/bar-native-tests/tests/native-spawn.test.cjs"
+    node --test "$TMPDIR/bar-native-tests/tests/native-spawn.test.cjs"
+    runHook postCheck
+  '';
+
   installPhase = ''
     runHook preInstall
     mkdir -p $out/lib/bar-native $out/bin

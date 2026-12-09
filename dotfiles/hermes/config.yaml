@@ -75,6 +75,10 @@ approvals:
     - '*dd *of=/dev/*'
     - '*nixos-rebuild*switch*'
     - '*nixos-rebuild*boot*'
+    - '*nh os*switch*'
+    - '*nh os*boot*'
+    - '*nh -* os*switch*'
+    - '*nh -* os*boot*'
     # Agent config self-modification (reads/diffs remain allowed)
     - '*hermes config set*'
     - '*>*hermes/config.yaml*'

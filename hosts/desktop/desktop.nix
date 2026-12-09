@@ -15,7 +15,6 @@
     ../../modules/docker.nix
     ../../modules/netbird.nix
     ../../modules/faf.nix
-    ../../modules/beyond-all-reason.nix
     ../../modules/bar-native.nix
     ../../modules/deadband.nix
     ../../modules/virtualisation.nix
@@ -28,9 +27,14 @@
   networking = {
     hostName = "desknix";
     firewall = {
-      allowedTCPPorts = [
-        1234 # lmstudio
+      interfaces.${config.services.netbird.clients.default.interface}.allowedTCPPorts = [
+        1234 # lmstudio (NetBird)
       ];
+      # Allow local LAN clients to reach LM Studio without exposing TCP 1234 globally (e.g. over public IPv6).
+      extraInputRules = ''
+        ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport 1234 accept comment "lmstudio (LAN IPv4)"
+        ip6 saddr { fc00::/7, fe80::/10 } tcp dport 1234 accept comment "lmstudio (LAN IPv6)"
+      '';
     };
     interfaces.enp8s0.wakeOnLan.enable = true;
   };

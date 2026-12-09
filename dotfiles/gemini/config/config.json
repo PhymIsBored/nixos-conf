@@ -6,7 +6,6 @@
   },
   "userSettings": {
     "permissionGrantsV2Migrated": true,
-    "remoteControlHostname": "lapnix-bright-ion",
     "sandboxEnabledAtV2Migration": true,
     "permissionPreset": "AGENT_PERMISSION_PRESET_TURBO",
     "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
@@ -55,7 +54,12 @@
         "command(nixos-rebuild switch)",
         "command(nixos-rebuild boot)",
         "command(regex:nixos-rebuild .* (switch|boot))",
-        "command(regex:nixos-rebuild .* .* (switch|boot))"
+        "command(regex:nixos-rebuild .* .* (switch|boot))",
+        "command(nh os switch)",
+        "command(nh os boot)",
+        "command(regex:nh os .* (switch|boot))",
+        "command(regex:nh os .* .* (switch|boot))",
+        "command(regex:nh .* os (switch|boot))"
       ]
     }
   }

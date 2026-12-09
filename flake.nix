@@ -1,15 +1,6 @@
 {
   description = "Cool nix flake";
 
-  nixConfig = {
-    extra-substituters = [
-      "https://cache.nixos-cuda.org"
-    ];
-    extra-trusted-public-keys = [
-      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-    ];
-  };
-
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
@@ -71,6 +62,14 @@
         ];
         text = ''
           exec treefmt "$@"
+        '';
+      };
+
+      checks.${system} = {
+        bar-native-spawn = pkgs.runCommand "bar-native-spawn-tests" { } ''
+          cp -r ${./modules/bar-native} bar-native
+          ${pkgs.nodejs}/bin/node --test bar-native/tests/native-spawn.test.cjs
+          touch $out
         '';
       };
 

@@ -17,12 +17,17 @@ let
     ${pkgs.util-linux}/bin/flock 9
     venv="$base/qwen-venv"
     lock=${./speech-requirements.lock}
-    if [ ! -f "$base/requirements-path" ] || [ "$(< "$base/requirements-path")" != "$lock" ]; then
-      if [ ! -x "$venv/bin/python" ]; then
-        ${pkgs.uv}/bin/uv venv --python /usr/bin/python3.12 "$venv"
+    stamp="${pkgs.python312}:$lock"
+    prev_stamp=""
+    if [ -f "$base/requirements-path" ]; then
+      prev_stamp="$(< "$base/requirements-path")"
+    fi
+    if [ ! -x "$venv/bin/python" ] || [ "$prev_stamp" != "$stamp" ]; then
+      if [ ! -x "$venv/bin/python" ] || [ "''${prev_stamp%%:*}" != "${pkgs.python312}" ]; then
+        ${pkgs.uv}/bin/uv venv --clear --python /usr/bin/python3.12 "$venv"
       fi
       ${pkgs.uv}/bin/uv pip sync --python "$venv/bin/python" --require-hashes "$lock"
-      printf '%s\n' "$lock" > "$base/requirements-path"
+      printf '%s\n' "$stamp" > "$base/requirements-path"
     fi
     ${pkgs.util-linux}/bin/flock -u 9
     exec "$venv/bin/python" ${./speech-transcribe.py} "$@"
@@ -54,6 +59,7 @@ let
     ];
     text = ''
       mode=""
+      want_help=0
       skip_next=0
       end_of_opts=0
       for arg in "$@"; do
@@ -63,6 +69,10 @@ let
         fi
         if [ "$end_of_opts" -eq 0 ]; then
           case "$arg" in
+            -h | --help)
+              want_help=1
+              break
+              ;;
             --)
               end_of_opts=1
               continue
@@ -76,9 +86,14 @@ let
               ;;
           esac
         fi
-        mode="$arg"
-        break
+        if [ -z "$mode" ]; then
+          mode="$arg"
+        fi
       done
+
+      if [ "$want_help" -eq 1 ]; then
+        exec ${pkgs.python3}/bin/python3 ${./speech-transcribe.py} "$@"
+      fi
 
       case "$mode" in
         accuracy)
@@ -94,5 +109,12 @@ let
   };
 in
 {
+  assertions = [
+    {
+      assertion = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+      message = "modules/speech-transcription.nix requires x86_64-linux (pinned x86_64 CUDA runtime and wheel lock).";
+    }
+  ];
+
   environment.systemPackages = [ transcribe ];
 }

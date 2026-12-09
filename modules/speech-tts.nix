@@ -8,12 +8,17 @@ let
     ${pkgs.util-linux}/bin/flock 9
     venv="$base/qwen-tts-venv"
     lock=${./speech-tts-requirements.lock}
-    if [ ! -f "$base/requirements-path" ] || [ "$(< "$base/requirements-path")" != "$lock" ]; then
-      if [ ! -x "$venv/bin/python" ]; then
-        ${pkgs.uv}/bin/uv venv --python /usr/bin/python3.12 "$venv"
+    stamp="${pkgs.python312}:$lock"
+    prev_stamp=""
+    if [ -f "$base/requirements-path" ]; then
+      prev_stamp="$(< "$base/requirements-path")"
+    fi
+    if [ ! -x "$venv/bin/python" ] || [ "$prev_stamp" != "$stamp" ]; then
+      if [ ! -x "$venv/bin/python" ] || [ "''${prev_stamp%%:*}" != "${pkgs.python312}" ]; then
+        ${pkgs.uv}/bin/uv venv --clear --python /usr/bin/python3.12 "$venv"
       fi
       ${pkgs.uv}/bin/uv pip sync --python "$venv/bin/python" --require-hashes "$lock"
-      printf '%s\n' "$lock" > "$base/requirements-path"
+      printf '%s\n' "$stamp" > "$base/requirements-path"
     fi
     ${pkgs.util-linux}/bin/flock -u 9
     exec "$venv/bin/python" ${./speech-tts.py} "$@"
@@ -44,5 +49,12 @@ let
   };
 in
 {
+  assertions = [
+    {
+      assertion = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+      message = "modules/speech-tts.nix requires x86_64-linux (pinned x86_64 wheel lock).";
+    }
+  ];
+
   environment.systemPackages = [ tts ];
 }

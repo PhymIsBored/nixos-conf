@@ -6,6 +6,11 @@ repos:
         entry: treefmt --fail-on-change --no-cache
         language: unsupported
         files: '\.(nix|py|pyi)$'
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check
+        language: unsupported
+        files: '\.(py|pyi)$'
       - id: betterleaks
         name: betterleaks
         entry: betterleaks git --pre-commit --redact --staged

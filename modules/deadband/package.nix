@@ -14,14 +14,14 @@ let
     ps.hidapi
   ]);
 in
-stdenvNoCC.mkDerivation rec {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "deadband";
   version = "0.8.0";
 
   src = fetchFromGitHub {
     owner = "broroeror";
     repo = "gamesir-linux-tools";
-    tag = "v${version}";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-opDf9u0fQFDlHt7IWFfsuhkaiBpNjehR/STjbsijpWc=";
   };
 
@@ -94,13 +94,15 @@ stdenvNoCC.mkDerivation rec {
 
     install -Dm644 LICENSE "$out/share/licenses/deadband/LICENSE"
 
+    runHook postInstall
+  '';
+
+  postFixup = ''
     makeWrapper "${pythonEnv}/bin/python3" "$out/bin/deadband" \
-      --add-flags "$share/deadband.py" \
+      --add-flags "$out/share/deadband/deadband.py" \
       --set QT_QUICK_CONTROLS_STYLE Basic \
       --set LC_NUMERIC C \
       "''${qtWrapperArgs[@]}"
-
-    runHook postInstall
   '';
 
   meta = {
@@ -110,4 +112,4 @@ stdenvNoCC.mkDerivation rec {
     mainProgram = "deadband";
     platforms = lib.platforms.linux;
   };
-}
+})

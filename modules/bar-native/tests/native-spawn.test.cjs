@@ -46,9 +46,12 @@ test("unrelated commands pass through unchanged", () => {
   adapter.spawn("/usr/bin/xdg-open", ["https://beyondallreason.info"]);
   adapter.spawn("spring", ["--version"]);
   adapter.execFile("/engine/7za", ["x", "archive.7z"]);
+  const fileUrl = new URL("file:///engine/spring");
+  adapter.spawn(fileUrl, ["--version"]);
   assert.deepEqual(calls.map(({ args }) => args), [
     ["/usr/bin/xdg-open", ["https://beyondallreason.info"]],
     ["spring", ["--version"]],
     ["/engine/7za", ["x", "archive.7z"]],
+    [fileUrl, ["--version"]],
   ]);
 });

@@ -41,7 +41,7 @@ location and `HF_HOME` to override the model cache. Installation needs network
 access initially. Model revision IDs are pinned in `speech-transcribe.py`.
 
 ```bash
-nix-instantiate --parse modules/speech-transcription.nix >/dev/null
+nix eval .#nixosConfigurations.desknix.config.system.build.toplevel.drvPath
 ```
 
 ## Local text-to-speech
@@ -63,7 +63,7 @@ It has its own hash-locked environment, separate from the transcription one, und
 First use installs it and downloads the checkpoint into the Hugging Face cache.
 
 ```bash
-nix-instantiate --parse modules/speech-tts.nix >/dev/null
+nix eval .#nixosConfigurations.desknix.config.system.build.toplevel.drvPath
 ```
 
 ## Wi-Fi backends
@@ -82,7 +82,8 @@ are enabled in `base.nix`; the secrets are declared in `sops.nix`.
 The iwd module loads `pkcs8_key_parser` for eduroam and currently retains the
 `eduroam.8021x` template until NetworkManager-only provisioning is tested on
 campus. The WPA module selects NetworkManager's `wpa_supplicant` backend and gives
-the hardened service read access to the eduroam PEM certificates and private key.
+the hardened service read access to the eduroam PEM certificates and private key
+(and restarts `wpa_supplicant` when sops-nix rotates `/run/secrets.d`).
 No host-specific settings need changing when switching the import.
 
 ## BAR Native
@@ -90,9 +91,9 @@ No host-specific settings need changing when switching the import.
 Launch it with `bar-native` or the
 **Beyond All Reason (Native)** desktop entry. Both the Lobby and its downloaded
 engines run outside FHS, using the host graphics driver without forcing X11 or
-PRIME offload. The existing `beyond-all-reason` launcher remains installed.
+PRIME offload.
 
-To enable it on another x86_64-linux host:
+To enable it on another `x86_64-linux` host:
 
 ```nix
 imports = [ ../../modules/bar-native.nix ];
@@ -100,9 +101,9 @@ programs.bar-native.enable = true;
 ```
 
 The module and packaging are self-contained under `modules/bar-native.nix` and
-`modules/bar-native/`; they do not depend on `/home/finn/bar/bar-native`. The
-package uses the host's `pkgs`, with no new flake inputs or Nixpkgs pin. The unfree
-assets are covered by the existing policy in `base.nix`.
+`modules/bar-native/`. The package uses the host's `pkgs`, with no new flake
+inputs or Nixpkgs pin. The unfree assets are covered by the existing policy in
+`base.nix`.
 
 Close any other BAR Lobby instance before launching. The native Lobby reuses the
 existing assets under `$XDG_DATA_HOME/BeyondAllReason/assets` (defaulting to
@@ -119,12 +120,14 @@ GPU driver, enable `nix-ld`, or disable Electron's sandbox.
 
 Update the Lobby version and AppImage hash in `modules/bar-native/package.nix`,
 not through its in-app updater. `programs.bar-native.package` can override the
-package. The build checks the expected upstream child-process imports, so an
-upstream bundle change fails rather than silently bypassing the native runtime.
+package. The build checks the expected upstream child-process imports and runs
+the adapter unit tests in `checkPhase`, so an upstream bundle change fails
+rather than silently bypassing the native runtime.
 
 Validate the adapter and build the enabled package without activating the system:
 
 ```bash
+nix flake check
 node --test modules/bar-native/tests/native-spawn.test.cjs
 nix build .#nixosConfigurations.desknix.config.programs.bar-native.package --no-link
 ```
@@ -132,3 +135,59 @@ nix build .#nixosConfigurations.desknix.config.programs.bar-native.package --no-
 The original standalone package was tested loading a local skirmish through the
 Lobby on NVIDIA/Wayland. Actual multiplayer, fresh downloads and extended gameplay
 remain untested.
+
+## Hermes Brain (`modules/hermes-brain.nix`)
+
+Synchronizes `~/.hermes-brain` (`skills/` and `memories/`) across `lapnix`,
+`desknix`, and `finn_server` (introducer) via Syncthing in additive-only mode
+(`overrideDevices = false`, `overrideFolders = false`).
+
+- Home Manager symlinks `~/.hermes/memories` to `~/.hermes-brain/memories` and
+  migrates any pre-existing local files on first activation.
+- A user `systemd.path` unit (`hermes-brain-conflict-merge`) watches
+  `~/.hermes-brain/memories` for `*.sync-conflict-*.md` files, automatically
+  merges `§`-delimited entries within the character limits configured in
+  `~/.hermes/config.yaml`, and sends a desktop notification (`notify-send`) when
+  a conflict exceeds the limit or cannot be merged automatically.
+
+## Niri + Noctalia (`modules/niri.nix`)
+
+Enables the `niri` Wayland compositor alongside Plasma 6 (keeping `plasma` as
+SDDM's default session):
+
+- Disables `gnome-keyring` so KWallet (`ksecretd`) is the sole Secret Service
+  provider, routes the XDG Secret portal under Niri to `kwallet`, enables
+  `gcr-ssh-agent`, and runs `niri-kwallet-pam.service` to unlock KWallet from
+  SDDM's PAM credentials at session start.
+- Enables `hardware.i2c` and installs `ddcutil`, `noctalia`, and
+  `xwayland-satellite` for external monitor brightness and X11 app support.
+- Compositor and shell configs live in `dotfiles/niri/config.kdl` and
+  `dotfiles/noctalia/config.toml`.
+
+## Deadband (`modules/deadband.nix`)
+
+Packages [gamesir-linux-tools / Deadband](https://github.com/broroeror/gamesir-linux-tools)
+(PySide6 + Qt6 + hidapi) with `libusb-1.0` patched to its Nix store path and
+installs `70-gamesir.rules` and `70-deadband-g502x.rules` into
+`services.udev.packages` for seat `uaccess` ACLs. Enable via
+`programs.deadband.enable = true;`.
+
+## Forged Alliance Forever (`modules/faf.nix`)
+
+Provides `faf-install`, `faf`, `faf-shell`, and a desktop entry using a
+`steam-run` FHS wrapper with extra libraries. Enable via
+`programs.faf = { enable = true; directory = "faf-linux"; };`.
+
+## Other modules
+
+| Module | Purpose |
+| :--- | :--- |
+| `modules/disko-btrfs-luks.nix` | Single-disk GPT + LUKS2 + Btrfs subvolume layout, `zramSwap`, and monthly Btrfs scrub (see [install.md](install.md)). |
+| `modules/docker.nix` | Enables Docker daemon and adds `finn` to the `docker` group. |
+| `modules/master-overrides.nix` | Optional helper to pull specific attribute paths from `inputs.nixpkgs-master` via an overlay. |
+| `modules/netbird.nix` | Enables the NetBird client (`wt0`). |
+| `modules/nvidia.nix` | Enables NVIDIA open kernel modules (`nvidiaPackages.latest`), modesetting, power management, and `nvidia-settings`. |
+| `modules/r-lang.nix` | Installs `R` and `RStudio` wrapped with `tidyverse`, `rmarkdown`, `nycflights13`, and `palmerpenguins`. |
+| `modules/steam.nix` | Enables Steam (with Proton-GE, Remote Play, and local transfers), Gamescope, Gamemode, MangoHud, Protontricks, ProtonUp-Qt, and r2modman. |
+| `modules/syncthing.nix` | Runs Syncthing as user `finn` with default sync/discovery ports open and installs `syncthingtray`. |
+| `modules/virtualisation.nix` | Enables `libvirtd` (`qemu_kvm`, `swtpm`), `virt-manager`, SPICE USB redirection, `virt-viewer`, and `virbr0` DNS/DHCP firewall rules. |

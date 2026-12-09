@@ -1,11 +1,12 @@
 import json
+import math
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
 import wave
+from pathlib import Path
 
 
 def timed_words(result, offset=0):
@@ -35,7 +36,7 @@ def subtitle_cues(words, language):
             not cues
             or word["start"] - cues[-1]["end"] > 0.8
             or word["end"] - cues[-1]["start"] > 6
-            or len(cues[-1]["text"]) + len(word["text"]) > limit
+            or len(cues[-1]["text"]) + len(separator) + len(word["text"]) > limit
         ):
             cues.append(dict(word))
         else:
@@ -46,7 +47,7 @@ def subtitle_cues(words, language):
 
 def render_srt(segments):
     def stamp(seconds):
-        ms = round(seconds * 1000)
+        ms = max(0, round(seconds * 1000))
         hours, ms = divmod(ms, 3600000)
         minutes, ms = divmod(ms, 60000)
         seconds, ms = divmod(ms, 1000)
@@ -95,6 +96,10 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if not 1 <= args.chunk_seconds <= 120:
         parser.error("--chunk-seconds must be between 1 and 120")
+    if args.limit_seconds is not None and (
+        not math.isfinite(args.limit_seconds) or args.limit_seconds <= 0
+    ):
+        parser.error("--limit-seconds must be a finite number greater than 0")
     return args
 
 
@@ -153,23 +158,23 @@ def load_qwen(args):
         )
     device = "cuda:0" if args.device == "cuda" else "cpu"
     dtype = torch.bfloat16 if args.device == "cuda" else torch.float32
-    kwargs = dict(
-        revision="7278e1e70fe206f11671096ffdd38061171dd6e5",
-        dtype=dtype,
-        device_map=device,
-        attn_implementation="sdpa",
-        max_inference_batch_size=1,
-        max_new_tokens=1024,
-    )
+    kwargs = {
+        "revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
+        "dtype": dtype,
+        "device_map": device,
+        "attn_implementation": "sdpa",
+        "max_inference_batch_size": 1,
+        "max_new_tokens": 1024,
+    }
     if args.format != "text":
         kwargs.update(
             forced_aligner="Qwen/Qwen3-ForcedAligner-0.6B",
-            forced_aligner_kwargs=dict(
-                revision="c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
-                dtype=dtype,
-                device_map=device,
-                attn_implementation="sdpa",
-            ),
+            forced_aligner_kwargs={
+                "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+                "dtype": dtype,
+                "device_map": device,
+                "attn_implementation": "sdpa",
+            },
         )
     model = Qwen3ASRModel.from_pretrained("Qwen/Qwen3-ASR-1.7B", **kwargs)
     if args.device == "cuda" and model.model.device.type != "cuda":
@@ -180,6 +185,20 @@ def load_qwen(args):
 
 def main():
     args = parse_args()
+    if not Path(args.input).is_file():
+        raise SystemExit(f"input file not found: {args.input}")
+    if args.output:
+        out_path = Path(args.output)
+        if not out_path.parent.is_dir():
+            raise SystemExit(f"output directory does not exist: {out_path.parent}")
+        if out_path.is_dir():
+            raise SystemExit(f"output path is a directory: {out_path}")
+    if args.mode == "speed" and args.language:
+        print(
+            "warning: --language is ignored by Parakeet ASR in speed mode "
+            "(only affects subtitle formatting metadata)",
+            file=sys.stderr,
+        )
     started = time.monotonic()
     texts, words, languages = [], [], []
     model = load_qwen(args) if args.mode == "accuracy" else None
@@ -200,11 +219,11 @@ def main():
                     []
                     if result.time_stamps is None
                     else [
-                        dict(
-                            text=w.text,
-                            start=round(offset + w.start_time, 4),
-                            end=round(offset + w.end_time, 4),
-                        )
+                        {
+                            "text": w.text,
+                            "start": round(offset + w.start_time, 4),
+                            "end": round(offset + w.end_time, 4),
+                        }
                         for w in result.time_stamps
                     ]
                 )
@@ -216,15 +235,15 @@ def main():
     if args.format == "text":
         output = "\n".join(texts) + "\n"
     elif args.format == "json":
-        data = dict(
-            model="Qwen/Qwen3-ASR-1.7B" if model else "nvidia/parakeet-tdt-0.6b-v3",
-            device=args.device,
-            language=language,
-            text="\n".join(texts),
-            words=words,
-            segments=segments,
-            elapsed_seconds=time.monotonic() - started,
-        )
+        data = {
+            "model": "Qwen/Qwen3-ASR-1.7B" if model else "nvidia/parakeet-tdt-0.6b-v3",
+            "device": args.device,
+            "language": language,
+            "text": "\n".join(texts),
+            "words": words,
+            "segments": segments,
+            "elapsed_seconds": time.monotonic() - started,
+        }
         if model is not None and args.device == "cuda":
             import torch
 

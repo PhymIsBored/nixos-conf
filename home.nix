@@ -15,7 +15,6 @@ let
     nvim = "nvim";
     opencode = "opencode";
     mpv = "mpv";
-    sway = "sway";
     yazi = "yazi";
   };
 
@@ -109,6 +108,11 @@ in
       "jellyfin-mpv-shim/script-opts".source = create_symlink "${dotfiles}/mpv/script-opts";
       "jellyfin-mpv-shim/fonts".source = create_symlink "${dotfiles}/mpv/fonts";
     };
+
+  # Provide a Nix-built Tree-sitter Nix grammar (replaces a vendored nix.so that
+  # linked against a missing non-NixOS libstdc++.so.6).
+  xdg.dataFile."nvim/site/parser/nix.so".source =
+    "${pkgs.tree-sitter-grammars.tree-sitter-nix}/parser";
 
   home.file.".hermes/config.yaml".source = create_symlink "${dotfiles}/hermes/config.yaml";
   # Antigravity config split (see dotfiles/gemini/README.md):
@@ -265,7 +269,7 @@ in
 
   programs.vscode = {
     enable = true;
-    package = pkgs.vscode.fhs; # Allow vscode to manage itself, for settigns sync
+    package = pkgs.vscode.fhs; # Allow vscode to manage itself, for settings sync
   };
 
   ## packages ###################################################################

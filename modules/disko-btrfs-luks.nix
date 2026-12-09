@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 let
   username = "finn";
 
@@ -90,12 +90,41 @@ in
 
   zramSwap.enable = true;
 
-  # Ensure user ownership on directories that systemd may create before first login
-  # when mounting the @steam subvolume inside /home/${username}.
-  systemd.tmpfiles.rules = [
-    "d /home/${username} 0700 ${username} users -"
-    "d /home/${username}/.local 0755 ${username} users -"
-    "d /home/${username}/.local/share 0755 ${username} users -"
-    "d /home/${username}/.local/share/Steam 0755 ${username} users -"
-  ];
+  services.btrfs.autoScrub.enable = true;
+
+  # Ensure user ownership on directories that systemd/disko may create as root
+  # when mounting the @steam subvolume inside /home/${username}. Runs as a
+  # systemd oneshot after @steam is mounted (rather than in stage-2 activation
+  # scripts, which run before non-neededForBoot mounts, or systemd-tmpfiles,
+  # which rejects CHASE_SAFE user->root path transitions).
+  systemd.services.fix-steam-subvolume-ownership = {
+    description = "Fix ownership on @steam Btrfs subvolume mountpoint hierarchy";
+    after = [ "local-fs.target" ];
+    before = [
+      "systemd-user-sessions.service"
+      "home-manager-${username}.service"
+    ];
+    wantedBy = [ "multi-user.target" ];
+    unitConfig.RequiresMountsFor = "/home/${username}/.local/share/Steam";
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = pkgs.writeShellScript "fix-steam-subvolume-ownership" ''
+        set -euo pipefail
+        for dir in \
+          "/home/${username}" \
+          "/home/${username}/.local" \
+          "/home/${username}/.local/share" \
+          "/home/${username}/.local/share/Steam"; do
+          if [ ! -L "$dir" ] && [ -d "$dir" ] && [ "$(${pkgs.coreutils}/bin/stat -c '%u' "$dir")" = "0" ]; then
+            ${pkgs.coreutils}/bin/chown ${username}:users "$dir"
+          fi
+        done
+        if [ ! -L "/home/${username}" ] && [ -d "/home/${username}" ] \
+          && [ "$(${pkgs.coreutils}/bin/stat -c '%a' "/home/${username}")" = "755" ]; then
+          ${pkgs.coreutils}/bin/chmod 0700 "/home/${username}"
+        fi
+      '';
+    };
+  };
 }

@@ -26,14 +26,16 @@ in
       final: prev:
       let
         master = import inputs.nixpkgs-master {
-          system = prev.stdenv.hostPlatform.system;
+          inherit (prev.stdenv.hostPlatform) system;
           config = prev.config;
         };
+        topKeys = lib.unique (map builtins.head paths);
+        base = lib.genAttrs topKeys (k: prev.${k} or { });
       in
       lib.updateManyAttrsByPath (map (path: {
         inherit path;
         update = _: lib.getAttrFromPath path master;
-      }) paths) prev
+      }) paths) base
     )
   ];
 

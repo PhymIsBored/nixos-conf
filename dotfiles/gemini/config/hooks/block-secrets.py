@@ -47,9 +47,9 @@ SECRET_PATH_SUBSTRINGS = (
     "/.aws/credentials",
     "/.kube/config",
     "/.docker/config.json",
-    "/.config/sops/age/",
+    "/.config/sops/age",
     "sops/age/keys.txt",
-    "/var/lib/sops-nix/",
+    "/var/lib/sops-nix",
     "/run/secrets",
 )
 
@@ -126,11 +126,7 @@ def is_secret_path(raw: str, *, cwd: str | None = None) -> str | None:
     if base in SECRET_EXACT_NAMES:
         return f"access to secret/key file ({candidate}) is restricted"
 
-    if (
-        base.endswith(SECRET_SUFFIXES)
-        and not base.startswith(".")
-        and (cwd is None or exists(normalized, cwd))
-    ):
+    if base.endswith(SECRET_SUFFIXES) and (cwd is None or exists(normalized, cwd)):
         return f"access to private key/certificate file ({candidate}) is restricted"
 
     return None
@@ -194,12 +190,30 @@ def decide(payload: dict) -> str | None:
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
-    except (json.JSONDecodeError, OSError):
-        print(json.dumps({"decision": "allow"}))
+    except (ValueError, OSError) as exc:
+        print(
+            json.dumps(
+                {
+                    "decision": "deny",
+                    "reason": f"block-secrets hook could not read payload: {type(exc).__name__}: {exc}",
+                }
+            )
+        )
+        return 0
+
+    if not isinstance(payload, dict):
+        print(
+            json.dumps(
+                {
+                    "decision": "deny",
+                    "reason": f"block-secrets hook expected JSON object payload, got {type(payload).__name__}",
+                }
+            )
+        )
         return 0
 
     try:
-        reason = decide(payload) if isinstance(payload, dict) else None
+        reason = decide(payload)
     except Exception as exc:  # noqa: BLE001 - fail closed, but say why
         reason = f"block-secrets hook error: {type(exc).__name__}: {exc}"
 

@@ -91,6 +91,23 @@ def load_model(device):
 
 def main():
     args = parse_args()
+    chunks = None
+    if not args.list_speakers:
+        if args.input is not None and not Path(args.input).is_file():
+            raise SystemExit(f"input file not found: {args.input}")
+        out_path = Path(args.output)
+        if not out_path.parent.is_dir():
+            raise SystemExit(f"output directory does not exist: {out_path.parent}")
+        if out_path.is_dir():
+            raise SystemExit(f"output path is a directory: {out_path}")
+        text = (
+            args.text
+            if args.input is None
+            else Path(args.input).read_text(encoding="utf-8")
+        )
+        chunks = split_text(text)
+        if not chunks:
+            raise SystemExit("no text to synthesize")
     started = time.monotonic()
     model = load_model(args.device)
     if args.list_speakers:
@@ -100,14 +117,6 @@ def main():
     if args.speaker.lower() not in speakers:
         raise SystemExit(f"unknown speaker {args.speaker!r}; see --list-speakers")
     speaker = speakers[args.speaker.lower()]
-    text = (
-        args.text
-        if args.input is None
-        else Path(args.input).read_text(encoding="utf-8")
-    )
-    chunks = split_text(text)
-    if not chunks:
-        raise SystemExit("no text to synthesize")
 
     import numpy as np
     import soundfile as sf

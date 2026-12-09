@@ -92,10 +92,12 @@ mount | grep /mnt
 ## 5. Install NixOS
 
 ```bash
-nixos-install --root /mnt --flake .#<host> --option accept-flake-config true
+nixos-install --root /mnt --flake .#<host> \
+  --option extra-substituters https://cache.nixos-cuda.org \
+  --option extra-trusted-public-keys cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=
 ```
 
-`--option accept-flake-config true` trusts the `nixConfig` in `flake.nix` so `nixos-install` uses the `cache.nixos-cuda.org` binary cache (required for `desknix` CUDA packages) instead of building them from source. Without that flag, Nix will prompt you interactively to allow the setting.
+Passing `--option extra-substituters` / `extra-trusted-public-keys` here is only needed **once** during the live-ISO install (so `desknix` downloads CUDA packages from `cache.nixos-cuda.org` instead of building them from source). Once booted into the installed system, `base.nix` persists this binary cache permanently in `/etc/nix/nix.conf` for all future rebuilds.
 
 When prompted at the end, set the `root` password.
 
@@ -112,7 +114,12 @@ When prompted at the end, set the `root` password.
    nixos-enter --root /mnt -c 'chown -R finn:users /home/finn/nixos-conf'
    ```
 
-3. **Restore the SOPS age key** (needed on boot to decrypt Wi-Fi, eduroam, and Anki secrets):
+3. **Fix ownership on the `@steam` mountpoint hierarchy** (created as `root:root` when `disko` mounted `@steam` inside `/home/finn`; the `fix-steam-subvolume-ownership` systemd service in `modules/disko-btrfs-luks.nix` also ensures this after mounts on boot):
+   ```bash
+   nixos-enter --root /mnt -c 'chown finn:users /home/finn /home/finn/.local /home/finn/.local/share /home/finn/.local/share/Steam && chmod 0700 /home/finn'
+   ```
+
+4. **Restore the SOPS age key** (needed on boot to decrypt Wi-Fi, eduroam, and Anki secrets):
    - If you have an existing key backup:
      ```bash
      mkdir -p /mnt/home/finn/.config/sops/age
@@ -121,7 +128,7 @@ When prompted at the end, set the `root` password.
      chmod 600 /mnt/home/finn/.config/sops/age/keys.txt
      nixos-enter --root /mnt -c 'chown -R finn:users /home/finn/.config'
      ```
-   - If you are setting up a brand-new key instead, finish booting first and follow the [Sops-nix setup guide](readme.md#setup-sops-nix).
+   - If you are setting up a brand-new key instead, finish booting first and follow the [Sops-nix setup guide](readme.md#setup-sops-nix). Note that without the key, SOPS-managed Wi-Fi profiles won't be decrypted on first boot—use Ethernet or `nmtui` until the key is added and secrets are re-encrypted.
 
 ## 7. Unmount and reboot
 

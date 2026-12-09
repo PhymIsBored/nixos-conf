@@ -91,7 +91,7 @@ output "DP-4" {
     }
 }
 
-// lapnix: single 16:10 panel (~163 physical dpi), 1.25 ≈ 120 logical dpi. Only
+// lapnix: single 16:10 panel (~163 physical dpi). Only
 // output on that machine, so it is auto-placed at 0,0 and focused on startup.
 output "eDP-1" {
     mode "1920x1200@60.003"

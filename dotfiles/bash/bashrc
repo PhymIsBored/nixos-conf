@@ -45,41 +45,27 @@ _prompt_reset=$'\001\e[0m\002'
 
 # custom prompt
 _prompt_git() {
-  local dot_git ref sha n_ahead n_behind
+  local ref sha n_ahead n_behind
 
-  dot_git="$(git rev-parse --git-dir 2>/dev/null)" || return
+  git rev-parse --git-dir >/dev/null 2>&1 || return
 
-  ref="$(git rev-parse --symbolic-full-name HEAD 2>/dev/null)"
-  ref="${ref#refs/heads/}"
-
-
-  if [ "$ref" = "HEAD" ] || [ -z "$ref" ]; then
-    sha="${_prompt_cyan}initial${_prompt_reset}"
-
+  if ! ref="$(git symbolic-ref --short HEAD 2>/dev/null)"; then
+    # Detached HEAD
+    sha="$(git rev-parse --short HEAD 2>/dev/null)"
+    ref="${_prompt_yellow}@${sha}${_prompt_reset}"
+  elif ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+    # Unborn branch (before initial commit)
     if git rev-parse '@{upstream}' >/dev/null 2>&1; then
-      ref="${_prompt_green}main${_prompt_reset}"
+      ref="${_prompt_green}${ref}${_prompt_reset}"
     else
-      ref="${_prompt_cyan}main${_prompt_reset}"
+      ref="${_prompt_cyan}${ref}${_prompt_reset}"
     fi
   else
-    sha="$(git rev-parse --short HEAD 2>/dev/null)"
-
-    if [ "$(git rev-parse --is-bare-repository 2>/dev/null)" = "true" ]; then
-      sha="${_prompt_cyan}${sha}${_prompt_reset}"
-    elif ! git diff-index --quiet --ignore-submodules --cached HEAD 2>/dev/null; then
-      sha="${_prompt_yellow}${sha}${_prompt_reset}"
-    elif ! timeout 0.05s git -C "$dot_git/.." diff-index \
-      --quiet --ignore-submodules --diff-filter=ad HEAD 2>/dev/null; then
-      sha="${_prompt_red}${sha}${_prompt_reset}"
-    else
-      sha="${_prompt_green}${sha}${_prompt_reset}"
-    fi
-
     if ! git rev-parse '@{upstream}' >/dev/null 2>&1; then
       ref="${_prompt_cyan}${ref}${_prompt_reset}"
     else
-      n_ahead="$(git rev-list --count @{upstream}..HEAD 2>/dev/null)"
-      n_behind="$(git rev-list --count HEAD..@{upstream} 2>/dev/null)"
+      n_ahead="$(git rev-list --count '@{upstream}..HEAD' 2>/dev/null)"
+      n_behind="$(git rev-list --count 'HEAD..@{upstream}' 2>/dev/null)"
 
       if [ "$n_ahead" -eq 0 ]; then
         if [ "$n_behind" -eq 0 ]; then
@@ -97,9 +83,8 @@ _prompt_git() {
     fi
   fi
 
-  #printf '%s %s' "$ref" "$sha" # also print the commit-hash
-  printf '%s' "$ref"
+  printf '%s ' "$ref"
 }
 
-PS1='${_prompt_green}\u@\h ${_prompt_cyan}\w ${_prompt_reset}$(_prompt_git) $ '
+PS1='${_prompt_green}\u@\h ${_prompt_cyan}\w ${_prompt_reset}$(_prompt_git)$ '
 

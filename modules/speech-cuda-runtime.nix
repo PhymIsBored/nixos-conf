@@ -2,7 +2,7 @@
 let
   cuda = pkgs.cudaPackages_12;
 in
-pkgs.stdenv.mkDerivation {
+pkgs.stdenvNoCC.mkDerivation {
   pname = "sherpa-onnx-cuda-bin";
   version = "1.13.8";
   src = pkgs.fetchurl {
@@ -24,6 +24,7 @@ pkgs.stdenv.mkDerivation {
   autoPatchelfIgnoreMissingDeps = [ "libcuda.so.1" ];
   dontBuild = true;
   installPhase = ''
+    runHook preInstall
     mkdir -p $out/bin $out/lib
     cp lib/*.so $out/lib/
     rm $out/lib/libonnxruntime_providers_tensorrt.so
@@ -37,5 +38,9 @@ pkgs.stdenv.mkDerivation {
           cuda.cuda_cudart
         ]
       }:/run/opengl-driver/lib:$out/lib"
+    runHook postInstall
   '';
+  meta = {
+    platforms = [ "x86_64-linux" ];
+  };
 }

@@ -31,7 +31,7 @@ To avoid that:
     - Secrets & credentials (`.ssh`, `.hermes/.env`, `.aws/credentials`, `.kube/config`, `.docker/config.json`, `sops/age`, `/var/lib/sops-nix`, `/run/secrets`, plus workspace `.env` and private keys via `block-secrets.py`).
     - Privilege escalation (`sudo`, `doas`, `pkexec`, `su`).
     - Destructive/remote git (`git push`, `git reset --hard`, `git clean`; soft/mixed `git reset` stays allowed).
-    - Catastrophic / active-system mutations (`rm -rf /` or `~`, `mkfs.*`, `dd`, `nixos-rebuild switch|boot`; `nixos-rebuild test` and dry-runs stay allowed).
+    - Catastrophic / active-system mutations (`rm -rf /` or `~`, `mkfs.*`, `dd`, `nixos-rebuild switch|boot`, `nh os switch|boot`; `nixos-rebuild test`, `nh os test`, and dry-runs stay allowed).
 
 ## Rule Maintenance Gotchas
 

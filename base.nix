@@ -151,6 +151,7 @@
   ];
 
   fonts.packages = with pkgs; [
+    hack-font
     nerd-fonts.jetbrains-mono
     noto-fonts
     noto-fonts-cjk-sans

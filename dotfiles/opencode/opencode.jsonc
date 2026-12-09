@@ -198,6 +198,10 @@
     { "action": "shell", "resource": "*dd *of=/dev/*", "effect": "deny" },
     { "action": "shell", "resource": "*nixos-rebuild*switch*", "effect": "deny" },
     { "action": "shell", "resource": "*nixos-rebuild*boot*", "effect": "deny" },
+    { "action": "shell", "resource": "*nh os*switch*", "effect": "deny" },
+    { "action": "shell", "resource": "*nh os*boot*", "effect": "deny" },
+    { "action": "shell", "resource": "*nh -* os*switch*", "effect": "deny" },
+    { "action": "shell", "resource": "*nh -* os*boot*", "effect": "deny" },
 
     // Ask: agent config self-modification (reading/diffing remains allowed)
     { "action": "edit", "resource": "~/.config/opencode/*", "effect": "ask" },

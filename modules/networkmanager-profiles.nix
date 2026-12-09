@@ -35,6 +35,7 @@
     '';
     path = "/etc/NetworkManager/system-connections/eduroam.nmconnection";
     mode = "0600";
+    reloadUnits = [ "nm-reload-connections.service" ];
   };
 
   sops.templates."finnsWlan5G" = {
@@ -61,6 +62,7 @@
     '';
     path = "/etc/NetworkManager/system-connections/finnsWlan5G.nmconnection";
     mode = "0600";
+    reloadUnits = [ "nm-reload-connections.service" ];
   };
 
   sops.templates."finnsHotspot" = {
@@ -87,6 +89,7 @@
     '';
     path = "/etc/NetworkManager/system-connections/finnsHotspot.nmconnection";
     mode = "0600";
+    reloadUnits = [ "nm-reload-connections.service" ];
   };
 
   sops.templates."Unifi" = {
@@ -114,6 +117,7 @@
     '';
     path = "/etc/NetworkManager/system-connections/Unifi.nmconnection";
     mode = "0600";
+    reloadUnits = [ "nm-reload-connections.service" ];
   };
 
   sops.templates."irb-vpn" = {
@@ -156,6 +160,27 @@
     '';
     path = "/etc/NetworkManager/system-connections/irb-vpn.nmconnection";
     mode = "0600";
+    reloadUnits = [ "nm-reload-connections.service" ];
+  };
+
+  # NetworkManager's own ExecReload (Reload(0)) only reloads NetworkManager.conf
+  # and DNS, not /etc/NetworkManager/system-connections/*.nmconnection profiles.
+  # This helper service gives sops.templates.*.reloadUnits a clean target that
+  # invokes `nmcli connection reload` when rendered connection profiles change.
+  systemd.services.nm-reload-connections = {
+    description = "Reload NetworkManager connection profiles on secret changes";
+    after = [ "NetworkManager.service" ];
+    bindsTo = [ "NetworkManager.service" ];
+    wantedBy = [
+      "multi-user.target"
+      "NetworkManager.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.networkmanager}/bin/nmcli connection reload";
+      ExecReload = "${pkgs.networkmanager}/bin/nmcli connection reload";
+    };
   };
 
   # connection.autoconnect is not implemented for VPN profiles. Trigger activation
@@ -172,7 +197,9 @@
           | ${pkgs.gnugrep}/bin/grep -Fxq 'Uni Paderborn (IRB 509)'; then
           exit 0
         fi
-        exec ${pkgs.networkmanager}/bin/nmcli connection up 'Uni Paderborn (IRB 509)'
+        if ! ${pkgs.networkmanager}/bin/nmcli connection up 'Uni Paderborn (IRB 509)'; then
+          echo "warning: failed to bring up Uni Paderborn (IRB 509) VPN (offline or unreachable)" >&2
+        fi
       '';
     };
   };
@@ -194,9 +221,11 @@
             ;;
         esac
 
-        if [ "''${CONNECTION_ID:-}" = "Uni Paderborn (IRB 509)" ]; then
-          exit 0
-        fi
+        case "''${CONNECTION_ID:-}" in
+          "Uni Paderborn (IRB 509)" | eduroam)
+            exit 0
+            ;;
+        esac
 
         exec ${pkgs.systemd}/bin/systemctl --no-block start irb-vpn.service
       '';
