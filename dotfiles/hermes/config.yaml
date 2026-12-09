@@ -212,4 +212,4 @@ telemetry:
 video_gen:
   model: heygen/heygen-video-1
   provider: openrouter
-_config_version: 56
+_config_version: 57
