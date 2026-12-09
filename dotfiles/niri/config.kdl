@@ -52,9 +52,12 @@ layout {
 // niri has no titlebars of its own; without this, apps like foot draw one.
 prefer-no-csd
 
-// Display layouts for both machines. niri matches a block by connector and
-// ignores blocks whose output is not connected, so the sets coexist.
-output "DP-6" {
+// Display layouts for both machines. Desktop monitors are matched by
+// Make/Model/Serial (from `niri msg outputs`) instead of connector name because
+// the NVIDIA GPU and AMD iGPU can race at boot and swap DP-1..3 / DP-4..6 and
+// HDMI-A-1 / HDMI-A-2 numbering. niri ignores blocks for disconnected outputs,
+// so the desktop and laptop sets coexist.
+output "Dell Inc. AW2725Q 5DSD174" {
     mode "3840x2160@239.991"
     scale 1.7
     position x=1920 y=376
@@ -64,13 +67,13 @@ output "DP-6" {
     // variable-refresh-rate on-demand=true
 }
 
-output "HDMI-A-2" {
+output "Samsung Electric Company S24F350 H4ZK200846" {
     mode "1920x1080@60.000"
     scale 1
     position x=0 y=552
 }
 
-output "DP-4" {
+output "PNP(AOC) 24G2W1G4 0x0000721B" {
     mode "1920x1080@60.000"
     scale 1
     transform "90"
