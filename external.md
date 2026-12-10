@@ -7,7 +7,6 @@
 - [sops-nix](https://github.com/Mic92/sops-nix)
 - [disko](https://github.com/nix-community/disko)
 - [hermes-agent](https://github.com/NousResearch/hermes-agent)
-- [imgdedup](https://github.com/PhymIsBored/imgdedup)
 
 # Non-Flake inputs
 ## dotfiles/

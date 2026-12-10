@@ -15,9 +15,6 @@
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
-
-    imgdedup.url = "github:PhymIsBored/imgdedup";
-    imgdedup.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

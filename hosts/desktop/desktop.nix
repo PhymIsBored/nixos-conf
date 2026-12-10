@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   pkgs,
   lib,
   ...
@@ -97,7 +96,6 @@
   programs.deadband.enable = true;
 
   environment.systemPackages = with pkgs; [
-    inputs.imgdedup.packages.${pkgs.stdenv.hostPlatform.system}.dl-cuda
     liquidctl
     lm_sensors
     lmstudio
