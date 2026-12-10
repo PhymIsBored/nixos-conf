@@ -188,6 +188,6 @@ Provides `faf-install`, `faf`, `faf-shell`, and a desktop entry using a
 | `modules/netbird.nix` | Enables the NetBird client (`wt0`). |
 | `modules/nvidia.nix` | Enables NVIDIA open kernel modules (`nvidiaPackages.latest`), modesetting, power management, and `nvidia-settings`. |
 | `modules/r-lang.nix` | Installs `R` and `RStudio` wrapped with `tidyverse`, `rmarkdown`, `nycflights13`, and `palmerpenguins`. |
-| `modules/steam.nix` | Enables Steam (with Proton-GE, Remote Play, and local transfers), Gamescope, Gamemode, MangoHud, Protontricks, ProtonUp-Qt, and r2modman. |
+| `modules/steam.nix` | Enables Steam (with Proton-GE, DW-Proton, Remote Play, and local transfers), Gamescope, Gamemode, MangoHud, Protontricks, ProtonUp-Qt, and r2modman. |
 | `modules/syncthing.nix` | Runs Syncthing as user `finn` with default sync/discovery ports open and installs `syncthingtray`. |
 | `modules/virtualisation.nix` | Enables `libvirtd` (`qemu_kvm`, `swtpm`), `virt-manager`, SPICE USB redirection, `virt-viewer`, and `virbr0` DNS/DHCP firewall rules. |

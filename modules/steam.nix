@@ -21,7 +21,18 @@
   programs.gamemode = {
     enable = true;
     enableRenice = true;
+    settings = {
+      general = {
+        desiredgov = "performance";
+        renice = 10;
+        ioprio = 0;
+        inhibit_screensaver = 1;
+        disable_splitlock = 1;
+      };
+    };
   };
+
+  users.users.finn.extraGroups = [ "gamemode" ];
 
   environment.systemPackages = with pkgs; [
     mangohud

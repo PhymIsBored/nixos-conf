@@ -84,6 +84,9 @@
   # The NCT6686D I/O range is reserved by the board's ACPI firmware.
   boot.kernelParams = [ "acpi_enforce_resources=lax" ];
 
+  # Desktop uses a discrete NVIDIA GPU; disable GameMode's iGPU/CPU power heuristic.
+  programs.gamemode.settings.general.igpu_power_threshold = -1;
+
   programs.faf = {
     enable = true;
     directory = "faf-linux";
