@@ -110,6 +110,8 @@ browser:
   cloud_provider: local
 computer_use:
   backend: cua
+credential_pool_strategies:
+  upb: round_robin
 display:
   busy_input_mode: queue
   details_mode: expanded
