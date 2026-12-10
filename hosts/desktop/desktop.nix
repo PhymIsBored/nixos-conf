@@ -20,9 +20,30 @@
     ../../modules/virtualisation.nix
     ../../modules/speech-transcription.nix
     ../../modules/speech-tts.nix
+    (import ../../modules/master-overrides.nix [ "lmstudio" ] { addToSystemPackages = false; })
   ];
 
   disko.devices.disk.main.device = "/dev/disk/by-id/nvme-CT4000T700SSD3_2515E9B4E596";
+  fileSystems."/mnt/archive" = {
+    device = "/dev/disk/by-uuid/187823E97823C47A";
+    fsType = "ntfs3";
+    options = [
+      "rw"
+      "uid=1000"
+      "gid=100"
+      "umask=022"
+      "exec"
+      "iocharset=utf8"
+      "windows_names"
+      "prealloc"
+      "nofail"
+    ];
+  };
+
+  # Ensure /mnt is traversable by non-root users when systemd auto-creates the mount point.
+  systemd.tmpfiles.rules = [
+    "d /mnt 0755 root root -"
+  ];
 
   networking = {
     hostName = "desknix";
