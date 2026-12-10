@@ -4,7 +4,10 @@
   programs.steam = {
     enable = true;
     gamescopeSession.enable = false;
-    extraCompatPackages = [ pkgs.proton-ge-bin ];
+    extraCompatPackages = with pkgs; [
+      proton-ge-bin
+      dwproton-bin
+    ];
     localNetworkGameTransfers.openFirewall = true;
     remotePlay.openFirewall = true;
   };
