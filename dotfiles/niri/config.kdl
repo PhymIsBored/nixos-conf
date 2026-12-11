@@ -62,9 +62,10 @@ output "Dell Inc. AW2725Q 5DSD174" {
     scale 1.7
     position x=1920 y=376
     focus-at-startup
-    // KDE has VRR "Automatic"; on-demand only engages it for windows matching
-    // the variable-refresh-rate window rule.
-    // variable-refresh-rate on-demand=true
+    // niri 26.04 does not yet support fullscreen-only VRR (no `is-fullscreen`
+    // match or `variable-refresh-rate "fullscreen-only"`), so `on-demand=true`
+    // engages VRR only for windows matching the rule below.
+    variable-refresh-rate on-demand=true
 }
 
 output "Samsung Electric Company S24F350 H4ZK200846" {
@@ -300,6 +301,17 @@ window-rule {
     open-floating true
     default-column-width { fixed 1080; }
     default-window-height { fixed 920; }
+}
+
+// Engage on-demand VRR on AW2725Q for games (niri 26.04 only supports boolean
+// variable-refresh-rate rules; switch to `variable-refresh-rate "fullscreen-only"`
+// once nixpkgs ships a newer niri).
+window-rule {
+    match app-id="^steam_app_"
+    match app-id="^gamescope$"
+    match app-id="^spring$"
+    match app-id="^ForgedAlliance\\.exe$"
+    variable-refresh-rate true
 }
 
 // Blurred wallpaper copy inside niri's overview (needs [backdrop] in noctalia's config).

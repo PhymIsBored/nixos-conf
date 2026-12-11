@@ -1,0 +1,300 @@
+# Umbriel compositor config. Hot-reloads on save.
+# Validate edits with: umbriel config validate
+# Docs: https://docs.noctalia.dev/umbriel/
+# Noctalia integration: https://docs.noctalia.dev/noctalia/compositor-settings/umbriel/
+
+[general]
+# Umbriel forbids XDG_CURRENT_DESKTOP in [environment], and anything placed in
+# [environment] is pushed into `systemd --user` without being unset on logout.
+# Wrapping Noctalia and direct spawns keeps KDE 6 fallback advertising and
+# NIXOS_OZONE_WL scoped to user applications (matching Niri's `environment`
+# block) without leaking into systemd --user, KDE XDG autostart units, or a
+# subsequent Plasma session. (Note: relies on Noctalia's default direct spawn,
+# i.e. `launch_apps_as_systemd_services` remaining disabled.)
+autostart = ["env XDG_CURRENT_DESKTOP=umbriel:KDE KDE_SESSION_VERSION=6 NIXOS_OZONE_WL=1 noctalia"]
+xwayland = true
+xwayland_primary_output = "Dell Inc. AW2725Q 5DSD174"
+focus_on_activate = true
+show_cheatsheet = true
+
+[input.keyboard]
+layout = "de"
+variant = "nodeadkeys"
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+
+[input.mouse]
+accel_profile = "flat"
+
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 1
+
+[appearance.blur]
+radius = 3
+
+[layout]
+mode = "scrolling"
+gap = 2
+extent_presets = [0.333, 0.5, 0.667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+
+# Display layouts for both machines. Desktop monitors are matched by
+# "<make> <model> <serial>" (from `umbriel outputs`) instead of connector name
+# because the NVIDIA GPU and AMD iGPU can race at boot. Umbriel ignores sections
+# for disconnected outputs, so desktop and laptop sets coexist.
+[output."Dell Inc. AW2725Q 5DSD174"]
+mode = "3840x2160@239.991"
+scale = 1.7
+position = [1920, 376]
+focus_at_startup = true
+# Enable HDR automatically when fullscreen content supplies HDR metadata.
+# Change to "on" if a game or player requires an always-active HDR output.
+# Matches Plasma's 500 nit SDR brightness (Umbriel's default is 203; override
+# live with `umbriel msg output-sdr-white <nits>`).
+hdr = "auto"
+sdr_white = 500
+vrr = "fullscreen"
+
+[output."Samsung Electric Company S24F350 H4ZK200846"]
+mode = "1920x1080@60.000"
+scale = 1.0
+position = [0, 552]
+
+[output."AOC 24G2W1G4 0x0000721B"]
+mode = "1920x1080@60.000"
+scale = 1.0
+transform = "90"
+# Umbriel floors 3840/1.7 to 2258 logical px (1920 + 2258 = 4178); 4179 leaves
+# a 1px gap that blocks pointer movement across outputs.
+position = [4178, 50]
+
+# Upright output: new columns take the full width by default.
+# (Umbriel does not support per-output extent_presets; use Mod+F for full width.)
+[output."AOC 24G2W1G4 0x0000721B".layout.scrolling]
+default_extent_fraction = 1.0
+
+# lapnix: single 16:10 panel.
+[output.eDP-1]
+mode = "1920x1200@60.003"
+scale = 1.0
+
+# Defining [keybinds] replaces the built-in bind set.
+# Modifier scheme (tailored for German ISO QWERTZ / `de` `nodeadkeys`):
+#   Mod            -> focus & primary actions
+#   Mod+Shift      -> move / rearrange windows, columns & workspaces
+#   Mod+Alt        -> resize (home-row width/height & sizing presets)
+#   Mod+Ctrl       -> monitors (Mod+Ctrl+Shift moves columns across monitors)
+[keybinds]
+"Mod+F1" = { action = "cheatsheet-toggle", repeat = false }
+
+# Programs & Noctalia panels.
+"Mod+Return" = { action = "spawn env XDG_CURRENT_DESKTOP=umbriel:KDE KDE_SESSION_VERSION=6 NIXOS_OZONE_WL=1 foot", repeat = false }
+"Mod+E" = { action = "spawn env XDG_CURRENT_DESKTOP=umbriel:KDE KDE_SESSION_VERSION=6 NIXOS_OZONE_WL=1 dolphin", repeat = false }
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+Shift+Space" = { action = "spawn fcitx5-remote -t", repeat = false }
+"Mod+D" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+asciicircum" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+Shift+Escape" = { action = "spawn noctalia msg session lock", allow_when_inhibited = true, repeat = false }
+"Super+Alt+S" = { action = "spawn sh -c 'pkill orca || exec orca'", allow_when_locked = true, repeat = false }
+
+# Volume/brightness/media through Noctalia so its OSDs are used.
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
+
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioStop" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+
+# Window switcher (Noctalia's).
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+
+# Overview, workspace ping-pong (< key next to Left Shift), and close.
+"Mod+Tab" = { action = "overview-toggle", repeat = false }
+"Mod+less" = { action = "workspace-focus-last", repeat = false }
+"Mod+Q" = { action = "window-close", repeat = false }
+
+# Focus: seamless 2D navigation across columns, stacked windows, and workspaces.
+"Mod+Left" = "window-focus-left"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+Up" = "window-focus-or-workspace-up"
+"Mod+Right" = "window-focus-right"
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+L" = "window-focus-right"
+
+# Move columns and windows (crosses workspace boundaries vertically).
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Down" = "window-move-or-workspace-down"
+"Mod+Shift+Up" = "window-move-or-workspace-up"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+H" = "column-move-left"
+"Mod+Shift+J" = "window-move-or-workspace-down"
+"Mod+Shift+K" = "window-move-or-workspace-up"
+"Mod+Shift+L" = "column-move-right"
+
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Shift+Home" = "column-move-to-first"
+"Mod+Shift+End" = "column-move-to-last"
+
+# Fine resize on home row.
+"Mod+Alt+Left" = "window-modify-primary-extent -0.1"
+"Mod+Alt+Right" = "window-modify-primary-extent +0.1"
+"Mod+Alt+Up" = "window-modify-secondary-extent -0.1"
+"Mod+Alt+Down" = "window-modify-secondary-extent +0.1"
+"Mod+Alt+H" = "window-modify-primary-extent -0.1"
+"Mod+Alt+L" = "window-modify-primary-extent +0.1"
+"Mod+Alt+K" = "window-modify-secondary-extent -0.1"
+"Mod+Alt+J" = "window-modify-secondary-extent +0.1"
+
+# Monitors.
+"Mod+Ctrl+Left" = "output-focus-left"
+"Mod+Ctrl+Down" = "output-focus-down"
+"Mod+Ctrl+Up" = "output-focus-up"
+"Mod+Ctrl+Right" = "output-focus-right"
+"Mod+Ctrl+H" = "output-focus-left"
+"Mod+Ctrl+J" = "output-focus-down"
+"Mod+Ctrl+K" = "output-focus-up"
+"Mod+Ctrl+L" = "output-focus-right"
+
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+Down" = "column-move-to-output-down"
+"Mod+Ctrl+Shift+Up" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+H" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+J" = "column-move-to-output-down"
+"Mod+Ctrl+Shift+K" = "column-move-to-output-up"
+"Mod+Ctrl+Shift+L" = "column-move-to-output-right"
+
+# Direct workspace navigation & column moves.
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+Shift+Page_Down" = "column-move-to-workspace-next"
+"Mod+Shift+Page_Up" = "column-move-to-workspace-previous"
+"Mod+Shift+U" = "column-move-to-workspace-next"
+"Mod+Shift+I" = "column-move-to-workspace-previous"
+
+"Mod+Ctrl+Page_Down" = "workspace-move-down"
+"Mod+Ctrl+Page_Up" = "workspace-move-up"
+"Mod+Ctrl+U" = "workspace-move-down"
+"Mod+Ctrl+I" = "workspace-move-up"
+
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
+"Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+
+# NOTE: pkgs.umbriel 0-unstable-2026-12-01 takes bare positional workspace
+# indices here; newer upstream Umbriel requires `--index 1..9` for dynamic
+# workspaces (update after a nixpkgs bump if workspace switching stops matching).
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+Shift+1" = "column-move-to-workspace 1"
+"Mod+Shift+2" = "column-move-to-workspace 2"
+"Mod+Shift+3" = "column-move-to-workspace 3"
+"Mod+Shift+4" = "column-move-to-workspace 4"
+"Mod+Shift+5" = "column-move-to-workspace 5"
+"Mod+Shift+6" = "column-move-to-workspace 6"
+"Mod+Shift+7" = "column-move-to-workspace 7"
+"Mod+Shift+8" = "column-move-to-workspace 8"
+"Mod+Shift+9" = "column-move-to-workspace 9"
+
+# Move the focused window in and out of a column.
+"Mod+Comma" = "window-consume-or-expel-left"
+"Mod+Period" = "window-consume-or-expel-right"
+
+# Column width/height presets.
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Alt+R" = "window-cycle-secondary-extent"
+
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+
+"Mod+C" = { action = "column-center", repeat = false }
+
+"Mod+V" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+V" = { action = "window-focus-switch-floating", repeat = false }
+
+"Mod+T" = { action = "column-toggle-tabbed", repeat = false }
+
+# Screenshots through Noctalia.
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+
+# Escape hatch in case an app grabs all shortcuts (remote desktop etc.).
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+
+# Quit (shows a confirmation dialog) and power off the monitors.
+"Mod+Shift+E" = { action = "session-quit", repeat = false }
+"Ctrl+Alt+Delete" = { action = "session-quit", repeat = false }
+"Mod+Shift+P" = { action = "dpms-off", repeat = false }
+
+# Window rules
+[[window_rule]]
+blur = true
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+[[window_rule]]
+match.app_id = "^dev\\.noctalia\\.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_focused = false
+focus_on_activate = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# Layer rules for Noctalia blur
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_ignore_alpha = 0.5
+blur_popups = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false

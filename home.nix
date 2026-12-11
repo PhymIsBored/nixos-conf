@@ -12,6 +12,7 @@ let
     ghostty = "ghostty";
     niri = "niri";
     noctalia = "noctalia";
+    umbriel = "umbriel";
     nvim = "nvim";
     opencode = "opencode";
     mpv = "mpv";

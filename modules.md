@@ -164,6 +164,24 @@ SDDM's default session):
 - Compositor and shell configs live in `dotfiles/niri/config.kdl` and
   `dotfiles/noctalia/config.toml`.
 
+## Umbriel + Noctalia (`modules/umbriel.nix`)
+
+Enables the `umbriel` Wayland compositor alongside Niri and Plasma 6 (keeping
+`plasma` as SDDM's default session):
+
+- Disables `gnome-keyring` so KWallet (`ksecretd`) is the sole Secret Service
+  provider, preserves `umbriel-portals.conf` defaults while routing the XDG Secret
+  portal under Umbriel to `kwallet`, enables `gcr-ssh-agent`, and runs
+  `umbriel-kwallet-pam.service` to unlock KWallet from SDDM's PAM credentials at
+  session start (leaving `systemd --user`'s `XDG_CURRENT_DESKTOP` at `umbriel` so
+  KDE-only XDG autostart entries do not launch; user-spawned apps get
+  `umbriel:KDE`, `KDE_SESSION_VERSION=6`, and `NIXOS_OZONE_WL=1` via
+  `dotfiles/umbriel/config.toml` and `dotfiles/bash/bashrc`).
+- Enables `hardware.i2c` and installs `ddcutil` and `noctalia` (XWayland is
+  built into Umbriel).
+- Compositor config lives in `dotfiles/umbriel/config.toml` (with scrolling
+  layout, Niri-matching keybinds, and `hdr = "auto"` on `AW2725Q`).
+
 ## Deadband (`modules/deadband.nix`)
 
 Packages [gamesir-linux-tools / Deadband](https://github.com/broroeror/gamesir-linux-tools)

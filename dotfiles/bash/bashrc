@@ -4,6 +4,16 @@ export MANPAGER='nvim +Man!'
 export EDITOR=nvim
 export PAGER=less
 
+# Umbriel forbids overriding XDG_CURRENT_DESKTOP in [environment], and we avoid
+# putting session-only app variables in [environment] so they don't leak into
+# systemd --user across session switches. Advertise KDE 6 + Ozone Wayland for
+# apps spawned from interactive shells (e.g. D-Bus-activated ghostty).
+if [ "${XDG_CURRENT_DESKTOP:-}" = "umbriel" ]; then
+  export XDG_CURRENT_DESKTOP="umbriel:KDE"
+  export KDE_SESSION_VERSION="6"
+  export NIXOS_OZONE_WL="1"
+fi
+
 umask 077 # block those file-permissions per default
 
 # Command completion
