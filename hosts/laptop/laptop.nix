@@ -44,4 +44,23 @@
       )
     '';
   };
+
+  # Keep the keyboard backlight on at level 1 (0-3) after boot and wake from sleep.
+  # asusd does not manage the backlight on the UM3406KA; it is exposed via sysfs.
+  systemd.services.kbd-backlight-default = {
+    description = "Set default ASUS keyboard backlight brightness";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-backlight@leds:asus::kbd_backlight.service" ];
+    unitConfig.ConditionPathExists = "/sys/class/leds/asus::kbd_backlight/brightness";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.bash}/bin/bash -c 'echo 1 > /sys/class/leds/asus::kbd_backlight/brightness'";
+    };
+  };
+
+  powerManagement.resumeCommands = ''
+    if [ -w /sys/class/leds/asus::kbd_backlight/brightness ]; then
+      echo 1 > /sys/class/leds/asus::kbd_backlight/brightness
+    fi
+  '';
 }
