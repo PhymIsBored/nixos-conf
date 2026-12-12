@@ -4,6 +4,7 @@
 
 [theme]
 mode = "dark"
+builtin = "Ayu"
 
 [shell]
 # Plasma's polkit agent is OnlyShowIn=KDE, so nothing else covers auth prompts
@@ -21,6 +22,10 @@ enabled = true
 # ~/.local/state/noctalia/settings.toml and that file wins over this one.
 margin_ends = 0
 margin_edge = 0
+concave_edge_corners = false
+radius_top_left = 0
+radius_top_right = 0
+smart_auto_hide = true
 # Smart auto-hide retracts the bar once a workspace has windows, but `reserve_space`
 # (on by default) keeps its compositor exclusive zone, so tiled windows still leave
 # a dead strip at the top. Reserve only while the bar is actually on screen.
