@@ -38,7 +38,7 @@ radius = 3
 
 [layout]
 mode = "scrolling"
-gap = 2
+gap = 0
 extent_presets = [0.333, 0.5, 0.667]
 
 [layout.scrolling]
@@ -102,7 +102,6 @@ scale = 1.0
 "Mod+asciicircum" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
 "Mod+S" = { action = "spawn noctalia msg settings-toggle", repeat = false }
 "Mod+Shift+Escape" = { action = "spawn noctalia msg session lock", allow_when_inhibited = true, repeat = false }
-"Super+Alt+S" = { action = "spawn sh -c 'pkill orca || exec orca'", allow_when_locked = true, repeat = false }
 
 # Volume/brightness/media through Noctalia so its OSDs are used.
 "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
@@ -253,10 +252,13 @@ scale = 1.0
 
 "Mod+T" = { action = "column-toggle-tabbed", repeat = false }
 
-# Screenshots through Noctalia.
+# Screenshots through Noctalia (Mod+… aliases for keyboards without a Print key).
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 "Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
 "Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Ctrl+S" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Alt+S" = { action = "spawn noctalia msg screenshot-window", repeat = false }
 
 # Escape hatch in case an app grabs all shortcuts (remote desktop etc.).
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }

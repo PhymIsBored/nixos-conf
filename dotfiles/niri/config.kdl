@@ -124,8 +124,6 @@ binds {
     Mod+asciicircum hotkey-overlay-title="Noctalia clipboard" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
     Mod+S hotkey-overlay-title="Noctalia settings" { spawn "noctalia" "msg" "settings-toggle"; }
     Mod+Shift+Escape allow-inhibiting=false hotkey-overlay-title="Lock the Screen: noctalia" { spawn "noctalia" "msg" "session" "lock"; }
-    // Screen reader toggle (orca is installed). Keep as in the default config.
-    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
     // Volume/brightness/media through Noctalia so its OSDs are used.
     XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; }
@@ -276,9 +274,13 @@ binds {
 
     Mod+T { toggle-column-tabbed-display; }
 
-    Print      { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print  { screenshot-window; }
+    // Screenshots (Mod+… aliases for keyboards without a Print key).
+    Print       { screenshot; }
+    Ctrl+Print  { screenshot-screen; }
+    Alt+Print   { screenshot-window; }
+    Mod+Shift+S { screenshot; }
+    Mod+Ctrl+S  { screenshot-screen; }
+    Mod+Alt+S   { screenshot-window; }
 
     // Escape hatch in case an app grabs all shortcuts (remote desktop etc.).
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
