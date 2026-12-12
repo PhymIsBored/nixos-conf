@@ -82,6 +82,12 @@
   boot.extraModulePackages = [ config.boot.kernelPackages.nct6687d ];
   # The NCT6686D I/O range is reserved by the board's ACPI firmware.
   boot.kernelParams = [ "acpi_enforce_resources=lax" ];
+  # Load nvidia-drm before amdgpu so the discrete GPU always claims DP-1..3 and
+  # HDMI-A-1 instead of racing with the Ryzen iGPU at boot and renumbering DRM
+  # connectors (which breaks connector-keyed configs like Noctalia wallpapers).
+  boot.extraModprobeConfig = ''
+    softdep amdgpu pre: nvidia-drm
+  '';
 
   # Desktop uses a discrete NVIDIA GPU; disable GameMode's iGPU/CPU power heuristic.
   programs.gamemode.settings.general.igpu_power_threshold = -1;
