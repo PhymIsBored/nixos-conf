@@ -1,0 +1,77 @@
+diff --git a/src/xwayland/outputs.cpp b/src/xwayland/outputs.cpp
+index a762e1b..68291cb 100644
+--- a/src/xwayland/outputs.cpp
++++ b/src/xwayland/outputs.cpp
+@@ -116,10 +116,18 @@ namespace umbriel {
+       positionScale = std::max(positionScale, region.scale);
+       regions.push_back({.output = output, .region = region});
+     }
+-    // The largest scale spreads the outputs at least as far apart as any of them grew.
++    // Scale every output in native-resolution mode by the largest output scale
++    // (matching KWin's global Xwayland scale) so X11 apps render 1:1 on the
++    // highest-DPI display and are smoothly downscaled on lower-DPI displays
++    // instead of appearing oversized there.
+     for (OutputRegion& entry : regions) {
+       entry.region.x.x = scaled(entry.region.layout.x - extents.x, positionScale);
+       entry.region.x.y = scaled(entry.region.layout.y - extents.y, positionScale);
++      if (m_nativeResolution && entry.region.scale < positionScale) {
++        entry.region.scale = positionScale;
++        entry.region.x.width = scaled(entry.region.layout.width, positionScale);
++        entry.region.x.height = scaled(entry.region.layout.height, positionScale);
++      }
+     }
+     const XwaylandRegion fallback{.layout = {.x = extents.x, .y = extents.y, .width = 0, .height = 0}};
+     const bool changed = regions != m_regions || fallback != m_fallback;
+diff --git a/src/xwayland/xwayland.cpp b/src/xwayland/xwayland.cpp
+index df043a8..836b7c8 100644
+--- a/src/xwayland/xwayland.cpp
++++ b/src/xwayland/xwayland.cpp
+@@ -573,6 +573,18 @@ namespace umbriel {
+         connection, XCB_PROP_MODE_REPLACE, m_xsettingsWindow, m_xsettingsSettingsAtom, m_xsettingsSettingsAtom, 8,
+         static_cast<uint32_t>(data.size()), data.data()
+     );
++    // Also publish Xft.dpi via RESOURCE_MANAGER so X11 toolkits that ignore
++    // XSETTINGS (Qt-XCB, Java/Swing, legacy Xft apps) scale consistently and
++    // retain the setting across lazy Xwayland restarts.
++    const xcb_screen_iterator_t screens = xcb_setup_roots_iterator(xcb_get_setup(connection));
++    if (screens.rem != 0) {
++      const int32_t dpi = (m_xsettings.xftDpi + 512) / 1024;
++      const std::string resources = std::format("Xft.dpi:\t{}\n", dpi);
++      xcb_change_property(
++          connection, XCB_PROP_MODE_REPLACE, screens.data->root, XCB_ATOM_RESOURCE_MANAGER, XCB_ATOM_STRING, 8,
++          static_cast<uint32_t>(resources.size()), resources.data()
++      );
++    }
+     xcb_flush(connection);
+     kLog.debug(
+         "XSETTINGS {}: scale {} unscaled DPI {} Xft/DPI {}", m_xsettingsSerial, m_xsettings.windowScalingFactor,
+diff --git a/tests/unit/xwayland_outputs.cpp b/tests/unit/xwayland_outputs.cpp
+index 5a67197..ff385cb 100644
+--- a/tests/unit/xwayland_outputs.cpp
++++ b/tests/unit/xwayland_outputs.cpp
+@@ -112,10 +112,12 @@ UMBRIEL_TEST(nativeScreenKeepsTheArrangementWithoutOverlap) {
+   for (wlr_output* output : fixture.outputs) {
+     boxes.push_back(outputs.region(output, 0, 0).x);
+   }
+-  // Each output at its physical size.
++  // Highest-DPI output keeps its exact physical size; lower-DPI outputs scale
++  // uniformly to the largest scale so the compositor downscales them cleanly.
+   CHECK_EQ(boxes[0].width, 3840);
+   CHECK_EQ(boxes[0].height, 2160);
+-  CHECK_EQ(boxes[2].width, 1920);
++  CHECK_EQ(boxes[2].width, 2400);
++  CHECK_EQ(boxes[2].height, 1350);
+   // The right neighbour still starts where the scaled output ends, and the one above still ends above it.
+   CHECK_EQ(boxes[2].x, boxes[0].x + boxes[0].width);
+   CHECK_EQ(boxes[2].y, boxes[0].y);
+@@ -143,7 +145,9 @@ UMBRIEL_TEST(nativeScreenMapsWindowsThroughTheirOutputScale) {
+   // An X point in the gap between outputs belongs to the nearest one; one inside an output to that output.
+   CHECK_EQ(outputs.regionAtX(main.x.x + 10, main.x.y + 10).scale, 1.25);
+   const umbriel::XwaylandRegion right = outputs.region(fixture.outputs[2], 0, 0);
+-  CHECK_EQ(outputs.regionAtX(right.x.x + 10, right.x.y + 10).scale, 1.0);
++  CHECK_EQ(outputs.regionAtX(right.x.x + 10, right.x.y + 10).scale, 1.25);
++  CHECK_EQ(right.toXWidth(1920), 2400);
++  CHECK_EQ(right.toLayoutWidth(2400), 1920);
+ }
+ 
+ UMBRIEL_TEST(wholeOutputMapsExactlyAtFractionalScale) {

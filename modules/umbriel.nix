@@ -1,6 +1,16 @@
 { pkgs, lib, ... }:
 {
-  programs.umbriel.enable = true;
+  programs.umbriel = {
+    enable = true;
+    # Replicate KWin's global Xwayland scale (render at max output scale and
+    # downscale on lower-DPI monitors) and publish Xft.dpi in RESOURCE_MANAGER
+    # so non-XSETTINGS X11 apps scale consistently across lazy Xwayland restarts.
+    package = pkgs.umbriel.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [
+        ./umbriel/xwayland-uniform-scale.patch
+      ];
+    });
+  };
 
   # Keep plasma as the SDDM default session alongside Niri and Umbriel.
   services.displayManager.defaultSession = "plasma";

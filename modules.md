@@ -179,6 +179,12 @@ Enables the `umbriel` Wayland compositor alongside Niri and Plasma 6 (keeping
   `dotfiles/umbriel/config.toml` and `dotfiles/bash/bashrc`).
 - Enables `hardware.i2c` and installs `ddcutil` and `noctalia` (XWayland is
   built into Umbriel).
+- Patches `programs.umbriel.package` with
+  `modules/umbriel/xwayland-uniform-scale.patch` so `xwayland_native_resolution`
+  scales all Xwayland outputs uniformly by the maximum output scale (1:1 native
+  on `AW2725Q` at `1.7`, smoothly downscaled on `1.0` monitors, no-op on
+  `lapnix`) and publishes matching `Xft.dpi` in `RESOURCE_MANAGER` alongside
+  XSETTINGS across lazy Xwayland restarts.
 - Compositor config lives in `dotfiles/umbriel/config.toml` (with scrolling
   layout, Niri-matching keybinds, and `hdr = "auto"` on `AW2725Q`).
 

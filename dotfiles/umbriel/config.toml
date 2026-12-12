@@ -13,6 +13,7 @@
 # i.e. `launch_apps_as_systemd_services` remaining disabled.)
 autostart = ["env XDG_CURRENT_DESKTOP=umbriel:KDE KDE_SESSION_VERSION=6 NIXOS_OZONE_WL=1 noctalia"]
 xwayland = true
+xwayland_native_resolution = true
 xwayland_primary_output = "Dell Inc. AW2725Q 5DSD174"
 focus_on_activate = true
 show_cheatsheet = true
