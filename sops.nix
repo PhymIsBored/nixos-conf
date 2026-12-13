@@ -64,6 +64,14 @@ in
           owner = "finn";
           mode = "0400";
         };
+        "act/private-key" = { };
+        "act/wireguard-peer" = { };
+        "act/endpoint" = { };
+        "act/preshared-key" = { };
+        "act/ipv4_address1" = { };
+        "act/ipv4_dns" = { };
+        "act/ipv6_address1" = { };
+        "act/ipv6_dns" = { };
       };
     };
   };

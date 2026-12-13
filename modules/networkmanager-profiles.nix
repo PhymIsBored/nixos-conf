@@ -163,6 +163,43 @@
     reloadUnits = [ "nm-reload-connections.service" ];
   };
 
+  sops.templates."act" = {
+    content = ''
+      [connection]
+      id=act
+      type=wireguard
+      interface-name=act
+      autoconnect=false
+
+      [wireguard]
+      mtu=1320
+      private-key=${config.sops.placeholder."act/private-key"}
+
+      [wireguard-peer.${config.sops.placeholder."act/wireguard-peer"}]
+      endpoint=${config.sops.placeholder."act/endpoint"}
+      preshared-key=${config.sops.placeholder."act/preshared-key"}
+      preshared-key-flags=0
+      persistent-keepalive=15
+      allowed-ips=0.0.0.0/0;::/0;
+
+      [ipv4]
+      address1=${config.sops.placeholder."act/ipv4_address1"}
+      dns=${config.sops.placeholder."act/ipv4_dns"}
+      dns-search=~;
+      method=manual
+
+      [ipv6]
+      addr-gen-mode=default
+      address1=${config.sops.placeholder."act/ipv6_address1"}
+      dns=${config.sops.placeholder."act/ipv6_dns"}
+      dns-search=~;
+      method=manual
+    '';
+    path = "/etc/NetworkManager/system-connections/act.nmconnection";
+    mode = "0600";
+    reloadUnits = [ "nm-reload-connections.service" ];
+  };
+
   # NetworkManager's own ExecReload (Reload(0)) only reloads NetworkManager.conf
   # and DNS, not /etc/NetworkManager/system-connections/*.nmconnection profiles.
   # This helper service gives sops.templates.*.reloadUnits a clean target that
@@ -222,7 +259,7 @@
         esac
 
         case "''${CONNECTION_ID:-}" in
-          "Uni Paderborn (IRB 509)" | eduroam)
+          "Uni Paderborn (IRB 509)" | eduroam | act)
             exit 0
             ;;
         esac
