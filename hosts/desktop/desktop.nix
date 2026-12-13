@@ -46,6 +46,10 @@
 
   networking = {
     hostName = "desknix";
+    eduroam = {
+      clientCertFile = ../../secrets/eduroam_client_cert_2.crt.pem;
+      clientKeyFile = ../../secrets/eduroam_client_cert_2.key.pem;
+    };
     firewall = {
       interfaces.${config.services.netbird.clients.default.interface}.allowedTCPPorts = [
         1234 # lmstudio (NetBird)

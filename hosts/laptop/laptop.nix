@@ -13,7 +13,13 @@
     ../../modules/netbird.nix
   ];
 
-  networking.hostName = "lapnix"; # Define your hostname.
+  networking = {
+    hostName = "lapnix"; # Define your hostname.
+    eduroam = {
+      clientCertFile = ../../secrets/eduroam_client_cert_1.crt.pem;
+      clientKeyFile = ../../secrets/eduroam_client_cert_1.key.pem;
+    };
+  };
 
   services.asusd = {
     enable = true;

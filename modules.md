@@ -77,7 +77,10 @@ imports = [ ../../modules/wifi_iwd.nix ]; # iwd
 
 Both use NetworkManager and import `modules/networkmanager-profiles.nix` for the
 same SOPS-managed Wi-Fi and VPN profiles. NetworkManager and its OpenVPN plugin
-are enabled in `base.nix`; the secrets are declared in `sops.nix`.
+are enabled in `base.nix`; the secrets are declared in `sops.nix`. Each host
+passes its own SOPS-encrypted eduroam/UPB VPN client certificate and key via
+`networking.eduroam.clientCertFile` and `networking.eduroam.clientKeyFile`
+(`lapnix` uses `_1`, `desknix` uses `_2`).
 
 The iwd module loads `pkcs8_key_parser` for eduroam and currently retains the
 `eduroam.8021x` template until NetworkManager-only provisioning is tested on
