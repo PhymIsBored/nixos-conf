@@ -2,12 +2,17 @@
 {
   programs.umbriel = {
     enable = true;
-    # Replicate KWin's global Xwayland scale (render at max output scale and
-    # downscale on lower-DPI monitors) and publish Xft.dpi in RESOURCE_MANAGER
-    # so non-XSETTINGS X11 apps scale consistently across lazy Xwayland restarts.
+    # 1. Replicate KWin's global Xwayland scale (render at max output scale and
+    #    downscale on lower-DPI monitors) and publish Xft.dpi in RESOURCE_MANAGER
+    #    so non-XSETTINGS X11 apps scale consistently across lazy Xwayland restarts.
+    # 2. Resolve directional/cyclic cross-output focus and move actions from the
+    #    keyboard-focused window's output (falling back to the pointer output
+    #    when nothing holds seat focus) so resting the mouse on another monitor
+    #    cannot skip over monitors.
     package = pkgs.umbriel.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [
         ./umbriel/xwayland-uniform-scale.patch
+        ./umbriel/output-actions-follow-seat-focus.patch
       ];
     });
   };

@@ -1,0 +1,169 @@
+diff --git a/src/server/actions.cpp b/src/server/actions.cpp
+index 73ee6d0..3113348 100644
+--- a/src/server/actions.cpp
++++ b/src/server/actions.cpp
+@@ -369,10 +369,13 @@ namespace umbriel {
+     // after snapshotting because every view transfer mutates the source layout. A floating window has no column, so
+     // it follows the single-window behavior used by the directional output actions.
+     void moveFocusedColumnToWorkspace(
+-        Server& server, Workspace& target, std::optional<wlr_direction> direction = std::nullopt
++        Server& server, Workspace& target, std::optional<wlr_direction> direction = std::nullopt,
++        FocusSource focusSource = FocusSource::Layout
+     ) {
+-      Workspace* source = windowActionWorkspace(server);
+-      View* focused = placementTarget(server, {}, FocusSource::Layout).value_or(nullptr);
++      View* focused = placementTarget(server, {}, focusSource).value_or(nullptr);
++      Workspace* source =
++          focusSource == FocusSource::Seat ? (focused != nullptr ? focused->workspace() : nullptr)
++                                           : windowActionWorkspace(server);
+       if (source == nullptr || source == &target || focused == nullptr) {
+         return;
+       }
+@@ -509,10 +512,23 @@ namespace umbriel {
+       return target != nullptr ? focusOutput(server, *target) : reject(error, std::move(message));
+     }
+ 
+-    // The output `step` places away from the focused (cursor) output in layout order, wrapping at both ends. Null with
+-    // a message when this session has only one output.
+-    Output* cycledOutput(Server& server, int step, std::string* error) {
+-      Output* reference = server.outputFromWlr(server.preferredOutput());
++    // The output of the keyboard-focused window, falling back to the pointer
++    // output when no window holds seat focus (empty monitor, overview, layer).
++    Output* focusedOutput(Server& server) {
++      if (View* focused = seatFocusedWindow(server)) {
++        if (Output* output = focused->currentOutput(); output != nullptr && output->wlr()->enabled) {
++          return output;
++        }
++      }
++      return server.outputFromWlr(server.preferredOutput());
++    }
++
++    // The output `step` places away from `reference` (or the cursor output when unspecified) in layout order, wrapping
++    // at both ends. Null with a message when this session has only one output.
++    Output* cycledOutput(Server& server, int step, std::string* error, Output* reference = nullptr) {
++      if (reference == nullptr) {
++        reference = server.outputFromWlr(server.preferredOutput());
++      }
+       if (reference == nullptr) {
+         if (error != nullptr) {
+           *error = "no outputs";
+@@ -1879,7 +1895,7 @@ namespace umbriel {
+ 
+     template <wlr_direction D> bool actionOutputFocus(Server& server, const Keybind& /*bind*/, std::string* error) {
+       std::string message;
+-      Output* target = adjacentOutput(server, D, &message);
++      Output* target = adjacentOutput(server, D, &message, focusedOutput(server));
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+@@ -1888,7 +1904,7 @@ namespace umbriel {
+ 
+     template <int Step> bool actionOutputFocusCycle(Server& server, const Keybind& /*bind*/, std::string* error) {
+       std::string message;
+-      Output* target = cycledOutput(server, Step, &message);
++      Output* target = cycledOutput(server, Step, &message, focusedOutput(server));
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+@@ -1901,7 +1917,7 @@ namespace umbriel {
+       if (destination == nullptr) {
+         return reject(error, "output has no workspace");
+       }
+-      View* view = placementTarget(server, {}, FocusSource::Layout).value_or(nullptr);
++      View* view = placementTarget(server, {}, FocusSource::Seat).value_or(nullptr);
+       if (view == nullptr) {
+         return true; // nothing focused: silent no-op
+       }
+@@ -1915,7 +1931,7 @@ namespace umbriel {
+         return true;
+       }
+       std::string message;
+-      Output* target = adjacentOutput(server, D, &message);
++      Output* target = adjacentOutput(server, D, &message, focusedOutput(server));
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+@@ -1928,7 +1944,7 @@ namespace umbriel {
+         return true;
+       }
+       std::string message;
+-      Output* target = cycledOutput(server, Step, &message);
++      Output* target = cycledOutput(server, Step, &message, focusedOutput(server));
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+@@ -1941,7 +1957,7 @@ namespace umbriel {
+         return true;
+       }
+       std::string message;
+-      Output* target = adjacentOutput(server, D, &message);
++      Output* target = adjacentOutput(server, D, &message, focusedOutput(server));
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+@@ -1950,7 +1966,7 @@ namespace umbriel {
+       if (destination == nullptr) {
+         return reject(error, "output has no workspace");
+       }
+-      moveFocusedColumnToWorkspace(server, *destination, D); // nothing focused: silent no-op
++      moveFocusedColumnToWorkspace(server, *destination, D, FocusSource::Seat); // nothing focused: silent no-op
+       return true;
+     }
+ 
+@@ -2029,17 +2045,23 @@ namespace umbriel {
+ 
+     template <wlr_direction D>
+     bool actionWorkspaceMoveToOutput(Server& server, const Keybind& /*bind*/, std::string* error) {
++      Output* origin = focusedOutput(server);
++      Workspace* source =
++          origin != nullptr && origin->workspaceGroup() != nullptr ? origin->workspaceGroup()->active() : nullptr;
+       std::string message;
+-      Output* target = adjacentOutput(server, D, &message);
+-      return target != nullptr ? moveWorkspaceToOutput(server, activeWorkspace(server), *target, error)
++      Output* target = adjacentOutput(server, D, &message, origin);
++      return target != nullptr ? moveWorkspaceToOutput(server, source, *target, error)
+                                : reject(error, std::move(message));
+     }
+ 
+     template <int Step>
+     bool actionWorkspaceMoveToOutputCycle(Server& server, const Keybind& /*bind*/, std::string* error) {
++      Output* origin = focusedOutput(server);
++      Workspace* source =
++          origin != nullptr && origin->workspaceGroup() != nullptr ? origin->workspaceGroup()->active() : nullptr;
+       std::string message;
+-      Output* target = cycledOutput(server, Step, &message);
+-      return target != nullptr ? moveWorkspaceToOutput(server, activeWorkspace(server), *target, error)
++      Output* target = cycledOutput(server, Step, &message, origin);
++      return target != nullptr ? moveWorkspaceToOutput(server, source, *target, error)
+                                : reject(error, std::move(message));
+     }
+ 
+@@ -2229,22 +2251,24 @@ namespace umbriel {
+ 
+     template <wlr_direction D>
+     bool actionWorkspaceSwapActiveOutput(Server& server, const Keybind& /*bind*/, std::string* error) {
++      Output* origin = focusedOutput(server);
+       std::string message;
+-      Output* target = adjacentOutput(server, D, &message);
++      Output* target = adjacentOutput(server, D, &message, origin);
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+-      return swapActiveWorkspaceWindows(server, server.outputFromWlr(server.preferredOutput()), target, error);
++      return swapActiveWorkspaceWindows(server, origin, target, error);
+     }
+ 
+     template <int Step>
+     bool actionWorkspaceSwapActiveOutputCycle(Server& server, const Keybind& /*bind*/, std::string* error) {
++      Output* origin = focusedOutput(server);
+       std::string message;
+-      Output* target = cycledOutput(server, Step, &message);
++      Output* target = cycledOutput(server, Step, &message, origin);
+       if (target == nullptr) {
+         return reject(error, std::move(message));
+       }
+-      return swapActiveWorkspaceWindows(server, server.outputFromWlr(server.preferredOutput()), target, error);
++      return swapActiveWorkspaceWindows(server, origin, target, error);
+     }
+ 
+     // Overlays
