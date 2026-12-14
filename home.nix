@@ -7,6 +7,7 @@
 let
   dotfiles = "${config.home.homeDirectory}/nixos-conf/dotfiles";
   create_symlink = path: config.lib.file.mkOutOfStoreSymlink path;
+  hasNvidia = builtins.elem "nvidia" osConfig.services.xserver.videoDrivers;
   configs = {
     foot = "foot";
     ghostty = "ghostty";
@@ -103,7 +104,23 @@ in
         0=Default
       '';
       # use mpv conf for jellyfin-mpv-shim
-      "jellyfin-mpv-shim/mpv.conf".source = create_symlink "${dotfiles}/mpv/mpv.conf";
+      "jellyfin-mpv-shim/mpv.conf" =
+        if hasNvidia then
+          {
+            # Work around an NVIDIA 620.xx Vulkan Wayland WSI bug where the
+            # driver leaks wp_color_management_surface_v1 when jellyfin-mpv-shim's
+            # idle browse window recreates its swapchain for video playback
+            # (causing VK_ERROR_SURFACE_LOST_KHR). Scoped to jellyfin-mpv-shim on
+            # NVIDIA hosts so standalone mpv and AMD hosts keep Vulkan.
+            text = ''
+              include=${dotfiles}/mpv/mpv.conf
+              gpu-api=opengl
+            '';
+          }
+        else
+          {
+            source = create_symlink "${dotfiles}/mpv/mpv.conf";
+          };
       "jellyfin-mpv-shim/input.conf".source = create_symlink "${dotfiles}/mpv/input.conf";
       "jellyfin-mpv-shim/scripts".source = create_symlink "${dotfiles}/mpv/scripts";
       "jellyfin-mpv-shim/script-opts".source = create_symlink "${dotfiles}/mpv/script-opts";
