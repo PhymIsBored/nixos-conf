@@ -54,11 +54,13 @@ mode = "3840x2160@239.991"
 scale = 1.7
 position = [1920, 376]
 focus_at_startup = true
-# Enable HDR automatically when fullscreen content supplies HDR metadata.
-# Change to "on" if a game or player requires an always-active HDR output.
+# Keep HDR always active (matching Plasma). Using "auto" currently hits an
+# Umbriel bug in color_description.cpp where idle SDR feedback advertises
+# ref_luma = sdr_white (500) alongside target_luminance.max = 80, crushing
+# color-managed players like mpv to ~16% brightness.
 # Matches Plasma's 500 nit SDR brightness (Umbriel's default is 203; override
 # live with `umbriel msg output-sdr-white <nits>`).
-hdr = "auto"
+hdr = "on"
 sdr_white = 500
 vrr = "fullscreen"
 
@@ -290,6 +292,16 @@ default_maximize = false
 default_focused = false
 focus_on_activate = false
 default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# Disable VRR for video playback (24/30/60fps divides cleanly into 240Hz and
+# prevents QD-OLED VRR/LFC gamma flicker in dark scenes on the AW2725Q).
+[[window_rule]]
+match.content_type = "video"
+vrr = "disabled"
+
+[[window_rule]]
+match.app_id = "^(mpv|com\\.github\\.iwalton3\\.jellyfin-mpv-shim)$"
+vrr = "disabled"
 
 # Layer rules for Noctalia blur
 [[layer_rule]]
