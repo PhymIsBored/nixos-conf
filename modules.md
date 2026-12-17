@@ -217,6 +217,7 @@ Provides `faf-install`, `faf`, `faf-shell`, and a desktop entry using a
 | :--- | :--- |
 | `modules/disko-btrfs-luks.nix` | Single-disk GPT + LUKS2 + Btrfs subvolume layout, `zramSwap`, and monthly Btrfs scrub (see [install.md](install.md)). |
 | `modules/docker.nix` | Enables Docker daemon and adds `finn` to the `docker` group. |
+| `modules/lutris.nix` | Enables Lutris via Home Manager with UMU, Winetricks, Wine-Staging, Proton-GE, DW-Proton, and 32/64-bit GameMode and MangoHud support. |
 | `modules/master-overrides.nix` | Optional helper to pull specific attribute paths from `inputs.nixpkgs-master` via an overlay. |
 | `modules/netbird.nix` | Enables the NetBird client (`wt0`). |
 | `modules/nvidia.nix` | Enables NVIDIA open kernel modules (`nvidiaPackages.latest`), modesetting, power management, and `nvidia-settings`. |
