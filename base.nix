@@ -24,6 +24,9 @@
       "flakes"
     ];
     auto-optimise-store = true;
+    keep-derivations = true;
+    keep-outputs = true;
+    keep-going = true;
     extra-substituters = [
       "https://cache.nixos-cuda.org"
     ];
