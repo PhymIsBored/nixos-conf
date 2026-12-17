@@ -1,14 +1,27 @@
 { pkgs, ... }:
 let
   cudaRuntime = import ./speech-cuda-runtime.nix { inherit pkgs; };
-  parakeetTar = pkgs.fetchurl {
-    url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2";
-    hash = "sha256-FJXpG1nX/FPdypHzQxdY7Jn4+iU/2w4ehRvg9ysUsPk=";
-  };
-  parakeetModel = pkgs.runCommand "parakeet-tdt-0.6b-v3-int8" { } ''
-    mkdir -p $out
-    tar -xjf ${parakeetTar} -C $out --strip-components=1
-  '';
+  # Pin the official Hugging Face mirror by commit rather than GitHub's mutable
+  # `asr-models` release tag (whose tarball is overwritten in place). Symlinking
+  # via linkFarm also keeps the fixed-output files live across stdenv rebuilds
+  # and GC without storing a duplicate compressed tarball.
+  parakeetRev = "47ae16ffe8296c615b38407145d645adf5f9e8c0";
+  parakeetModel = pkgs.linkFarm "parakeet-tdt-0.6b-v3-int8" (
+    builtins.mapAttrs
+      (
+        name: hash:
+        pkgs.fetchurl {
+          url = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/${parakeetRev}/${name}";
+          inherit hash;
+        }
+      )
+      {
+        "encoder.int8.onnx" = "sha256-Jpw4GbMzlcmoW2ivpjeNdstSzLLzjLnmVyhcI+Ch6+g=";
+        "decoder.int8.onnx" = "sha256-AiKoYUcpnU3ukO35W20Tgn7bQq2LfJzwslgvAwk3wLU=";
+        "joiner.int8.onnx" = "sha256-y9AvNpbplElwER+0OdnD/TZagDdFZfE/K5xwB9JT/Jg=";
+        "tokens.txt" = "sha256-1YVEZ56kvGrFY9H1Ret9R0vWz6Rn8KbiwdwcfTfjw10=";
+      }
+  );
   qwenLauncher = pkgs.writeShellScript "qwen-transcription-launch" ''
     set -euo pipefail
     base="''${TRANSCRIBE_STATE_DIR:-''${XDG_DATA_HOME:-$HOME/.local/share}/transcription}"
