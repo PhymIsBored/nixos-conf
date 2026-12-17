@@ -9,4 +9,5 @@ result-*
 .ruff_cache/
 __pycache__/
 
+dotfiles/hermes/config.yaml.lock
 dotfiles/opencode/service.json
