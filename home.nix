@@ -64,6 +64,20 @@ let
         }
       );
   };
+
+  # Plex Desktop 1.115.0 bundles Qt 6.2.4, which predates wp_fractional_scale_v1.
+  # Upstream's snap sets DISABLE_WAYLAND=1 in snap.yaml and Plex.sh, which has no
+  # effect outside snap's desktop-launch wrapper, and nixpkgs' runScript unsets
+  # QT_QPA_PLATFORM before exporting extraEnv. On Wayland, it fails with a fatal
+  # wl_surface buffer-scale mismatch on scaled outputs (e.g. DP-3 at scale 1.7
+  # tiling to 1125x1266 with integer scale 2) and QtWebEngine EGL_BAD_CONTEXT /
+  # SharedImageStub errors on NVIDIA. Force xcb/GLX via XWayland, which Plasma,
+  # Umbriel, and Niri (xwayland-satellite) all provide.
+  plexDesktop = pkgs.plex-desktop.override {
+    extraEnv = {
+      QT_QPA_PLATFORM = "xcb";
+    };
+  };
 in
 {
   home.username = "finn";
@@ -323,6 +337,7 @@ in
     openvpn3
     pandoc
     pdfarranger
+    plexDesktop
     pre-commit
     python3
     ripgrep
