@@ -1,6 +1,15 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 let
-  cudaRuntime = import ./speech-cuda-runtime.nix { inherit pkgs; };
+  # Evaluate sherpa-onnx from a cudaSupport-enabled nixpkgs instance so it hits
+  # cache.nixos-cuda.org (a per-package .override misses the binary cache).
+  pkgsCuda = import inputs.nixpkgs {
+    system = pkgs.stdenv.hostPlatform.system;
+    config = {
+      allowUnfree = true;
+      cudaSupport = true;
+    };
+  };
+  cudaRuntime = pkgsCuda.sherpa-onnx;
   # Pin the official Hugging Face mirror by commit rather than GitHub's mutable
   # `asr-models` release tag (whose tarball is overwritten in place). Symlinking
   # via linkFarm also keeps the fixed-output files live across stdenv rebuilds
@@ -125,7 +134,7 @@ in
   assertions = [
     {
       assertion = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
-      message = "modules/speech-transcription.nix requires x86_64-linux (pinned x86_64 CUDA runtime and wheel lock).";
+      message = "modules/speech-transcription.nix requires x86_64-linux (pinned x86_64 wheel lock).";
     }
   ];
 

@@ -12,8 +12,8 @@ transcribe accuracy recording.webm --language Japanese --format srt --output rec
 transcribe accuracy recording.webm --language English --format json --output recording.json
 ```
 
-`speed` uses Parakeet TDT 0.6B v3 int8 (25 European languages) with a pinned,
-CUDA-enabled sherpa-onnx binary. `accuracy` uses the original Qwen3-ASR **1.7B**
+`speed` uses Parakeet TDT 0.6B v3 int8 (25 European languages) with nixpkgs's
+CUDA-enabled `sherpa-onnx` package. `accuracy` uses the original Qwen3-ASR **1.7B**
 checkpoint in BF16 on CUDA. GPU is the default; `--device cpu` is explicit.
 The command rejects detected CUDA-to-CPU fallback instead of silently continuing.
 Some ONNX operators can still run on CPU within an otherwise GPU session.

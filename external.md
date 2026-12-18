@@ -20,6 +20,5 @@
 - [bar-lobby](https://github.com/beyond-all-reason/bar-lobby) (`modules/bar-native/package.nix`)
 - [gamesir-linux-tools / Deadband](https://github.com/broroeror/gamesir-linux-tools) (`modules/deadband/package.nix`)
 - [FAForever/faf-linux](https://github.com/FAForever/faf-linux) (`modules/faf.nix`)
-- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (`modules/speech-cuda-runtime.nix`)
 - [sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8](https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8) (`modules/speech-transcription.nix`)
 - [kanji-colorize](https://github.com/cayennes/kanji-colorize) & [KanjiVG](https://github.com/KanjiVG/kanjivg) (`home.nix`)
