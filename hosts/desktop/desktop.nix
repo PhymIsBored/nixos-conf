@@ -20,7 +20,6 @@
     ../../modules/virtualisation.nix
     ../../modules/speech-transcription.nix
     ../../modules/speech-tts.nix
-    (import ../../modules/master-overrides.nix [ "lmstudio" ] { addToSystemPackages = false; })
   ];
 
   disko.devices.disk.main.device = "/dev/disk/by-id/nvme-CT4000T700SSD3_2515E9B4E596";
