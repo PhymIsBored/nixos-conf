@@ -16,8 +16,9 @@
   # Redirect USB devices into guests using SPICE.
   virtualisation.spiceUSBRedirection.enable = true;
 
-  # Scope guest DNS/DHCP to libvirt's default NAT bridge instead of all interfaces.
-  # Can likely be removed once verified against a running guest (libvirt manages its own rules).
+  # Required with networking.nftables.enable = true: libvirt's own nftables
+  # table accepting virbr0 DNS/DHCP does not bypass nixos-fw's input chain
+  # (policy drop), so guests need explicit ports on virbr0.
   networking.firewall.interfaces."virbr0" = {
     allowedTCPPorts = [
       53
