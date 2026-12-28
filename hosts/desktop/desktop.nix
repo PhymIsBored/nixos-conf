@@ -105,6 +105,20 @@
 
   programs.deadband.enable = true;
 
+  # Grant local seat users WebSerial access to Espressif USB-Serial/JTAG devices
+  # (e.g. AirGradient). Installed at priority 70 via services.udev.packages rather
+  # than services.udev.extraRules (99-local.rules) so TAG+="uaccess" runs before
+  # 73-seat-late.rules applies the ACL.
+  services.udev.packages = [
+    (pkgs.writeTextFile {
+      name = "espressif-udev-rules";
+      destination = "/lib/udev/rules.d/70-espressif.rules";
+      text = ''
+        ACTION!="remove", SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", TAG+="uaccess"
+      '';
+    })
+  ];
+
   environment.systemPackages = with pkgs; [
     liquidctl
     lm_sensors
