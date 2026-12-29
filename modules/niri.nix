@@ -2,10 +2,6 @@
 {
   programs.niri.enable = true;
 
-  # plasma6 and programs.niri both set this with mkDefault; keep plasma as
-  # the SDDM default.
-  services.displayManager.defaultSession = "plasma";
-
   # KWallet must be the only Secret Service provider: gnome-keyring (enabled by
   # programs.niri.enable with mkDefault) races ksecretd for
   # org.freedesktop.secrets, and its D-Bus activation file lets it start and win
@@ -23,7 +19,7 @@
     config.niri."org.freedesktop.impl.portal.Secret" = lib.mkForce [ "kwallet" ];
   };
 
-  # Unlock KWallet from SDDM's PAM credentials once Niri's Wayland socket is up
+  # Unlock KWallet from login PAM credentials once Niri's Wayland socket is up
   # and before graphical-session.target services can race to D-Bus-activate a
   # non-PAM ksecretd. Bound to niri.service so it never runs under Plasma.
   systemd.user.services.niri-kwallet-pam = {

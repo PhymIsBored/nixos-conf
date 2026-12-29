@@ -108,7 +108,32 @@
   hardware.graphics.enable = true;
   hardware.graphics.enable32Bit = true;
 
-  services.displayManager.sddm.enable = true;
+  # Resolve the plasma6/niri mkDefault conflict explicitly (also used as the
+  # default/autologin session by DMs that honor it).
+  services.displayManager.defaultSession = "umbriel";
+
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    passwordlessSyncUsers = [ "finn" ];
+    cursorTheme = {
+      package = pkgs.kdePackages.breeze;
+      name = "breeze_cursors";
+    };
+    settings = {
+      keyboard = {
+        layout = "de";
+        variant = "nodeadkeys";
+      };
+      session.default = "umbriel";
+      user.default = "finn";
+    };
+  };
+
+  # pam_kwallet5 skips non-graphical PAM sessions (such as greetd) unless
+  # force_run is set. greetd's PAM service delegates to `login`, where
+  # plasma6 enables kwallet.
+  security.pam.services.login.kwallet.forceRun = true;
+
   services.desktopManager.plasma6.enable = true;
 
   ## printing #################################################################

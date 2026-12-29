@@ -155,13 +155,12 @@ Synchronizes `~/.hermes-brain` (`skills/` and `memories/`) across `lapnix`,
 
 ## Niri + Noctalia (`modules/niri.nix`)
 
-Enables the `niri` Wayland compositor alongside Plasma 6 (keeping `plasma` as
-SDDM's default session):
+Enables the `niri` Wayland compositor alongside Plasma 6:
 
 - Disables `gnome-keyring` so KWallet (`ksecretd`) is the sole Secret Service
   provider, routes the XDG Secret portal under Niri to `kwallet`, enables
   `gcr-ssh-agent`, and runs `niri-kwallet-pam.service` to unlock KWallet from
-  SDDM's PAM credentials at session start.
+  login PAM credentials at session start.
 - Enables `hardware.i2c` and installs `ddcutil`, `noctalia`, and
   `xwayland-satellite` for external monitor brightness and X11 app support.
 - Compositor and shell configs live in `dotfiles/niri/config.kdl` and
@@ -169,13 +168,12 @@ SDDM's default session):
 
 ## Umbriel + Noctalia (`modules/umbriel.nix`)
 
-Enables the `umbriel` Wayland compositor alongside Niri and Plasma 6 (keeping
-`plasma` as SDDM's default session):
+Enables the `umbriel` Wayland compositor alongside Niri and Plasma 6:
 
 - Disables `gnome-keyring` so KWallet (`ksecretd`) is the sole Secret Service
   provider, preserves `umbriel-portals.conf` defaults while routing the XDG Secret
   portal under Umbriel to `kwallet`, enables `gcr-ssh-agent`, and runs
-  `umbriel-kwallet-pam.service` to unlock KWallet from SDDM's PAM credentials at
+  `umbriel-kwallet-pam.service` to unlock KWallet from login PAM credentials at
   session start (leaving `systemd --user`'s `XDG_CURRENT_DESKTOP` at `umbriel` so
   KDE-only XDG autostart entries do not launch; user-spawned apps get
   `umbriel:KDE`, `KDE_SESSION_VERSION=6`, and `NIXOS_OZONE_WL=1` via

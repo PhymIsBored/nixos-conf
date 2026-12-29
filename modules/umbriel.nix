@@ -17,9 +17,6 @@
     });
   };
 
-  # Keep plasma as the SDDM default session alongside Niri and Umbriel.
-  services.displayManager.defaultSession = "plasma";
-
   # KWallet must be the only Secret Service provider: gnome-keyring races
   # ksecretd for org.freedesktop.secrets, and its D-Bus activation file lets it
   # start and win at login no matter what PAM does. Keep gcr-ssh-agent enabled
@@ -46,7 +43,7 @@
     };
   };
 
-  # Unlock KWallet from SDDM's PAM credentials once Umbriel's Wayland socket is
+  # Unlock KWallet from login PAM credentials once Umbriel's Wayland socket is
   # up and before graphical-session.target services can race to D-Bus-activate a
   # non-PAM ksecretd. Bound to umbriel.service so it never runs under Plasma or
   # Niri. Keep systemd --user's XDG_CURRENT_DESKTOP at `umbriel` (not

@@ -11,6 +11,11 @@ builtin = "Ayu"
 # in the niri session.
 polkit_agent = true
 
+[shell.greeter_sync]
+# Automatically sync appearance, wallpapers, and output layout/scales/transforms
+# to noctalia-greeter (paired with passwordlessSyncUsers in base.nix).
+auto_sync = true
+
 [backdrop]
 # Blurred/tinted wallpaper behind niri's overview (see the niri layer-rule).
 enabled = true

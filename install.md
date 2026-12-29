@@ -103,7 +103,7 @@ When prompted at the end, set the `root` password.
 
 ## 6. Post-install setup (before rebooting)
 
-1. **Set the `finn` user password** (required to log in via SDDM, since `base.nix` does not set an initial password):
+1. **Set the `finn` user password** (required to log in via `noctalia-greeter`, since `base.nix` does not set an initial password):
    ```bash
    nixos-enter --root /mnt -c 'passwd finn'
    ```
