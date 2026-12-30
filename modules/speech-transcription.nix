@@ -2,49 +2,14 @@
 let
   # Evaluate sherpa-onnx from a cudaSupport-enabled nixpkgs instance so it hits
   # cache.nixos-cuda.org (a per-package .override misses the binary cache).
-  #
-  # TEMPORARY WORKAROUND: nixos-unstable onnxruntime-1.32.0 fails CUDA builds
-  # (sm_107 FP4 error, missing nvtx, missing removeReferencesTo, and nested
-  # CMake CUDA probe — fixed on nixpkgs master in NixOS/nixpkgs#608174), so it
-  # is also missing from cache.nixos-cuda.org. Pin to desknix's RTX 5070 Ti
-  # (sm_120), backport the missing build deps/flags from #608174, and drop
-  # unused providers/bindings so the local fallback build succeeds and finishes
-  # quickly.
-  # To remove once https://hydra.nixos-cuda.org/job/nixos-cuda/cuda-packages-unstable/sherpa-onnx.x86_64-linux
-  # succeeds again: delete `cudaCapabilities` below and change `cudaRuntime`
-  # back to `pkgsCuda.sherpa-onnx`.
   pkgsCuda = import inputs.nixpkgs {
     system = pkgs.stdenv.hostPlatform.system;
     config = {
       allowUnfree = true;
       cudaSupport = true;
-      cudaCapabilities = [ "12.0" ]; # TEMPORARY (see comment above)
     };
   };
-  cudaRuntime = pkgsCuda.sherpa-onnx.override {
-    onnxruntime =
-      (pkgsCuda.onnxruntime.override {
-        pythonSupport = false;
-        ncclSupport = false;
-        tensorrtSupport = false;
-        openvinoSupport = false;
-      }).overrideAttrs
-        (old: {
-          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-            pkgsCuda.removeReferencesTo
-          ];
-          buildInputs = (old.buildInputs or [ ]) ++ [
-            pkgsCuda.cudaPackages.nvtx
-          ];
-          cmakeFlags = (old.cmakeFlags or [ ]) ++ [
-            (pkgsCuda.lib.cmakeFeature "CMAKE_CUDA_COMPILER" (
-              pkgsCuda.lib.getExe pkgsCuda.cudaPackages.cuda_nvcc
-            ))
-          ];
-        });
-    pythonSupport = false;
-    websocketSupport = false;
-  };
+  cudaRuntime = pkgsCuda.sherpa-onnx;
   # Pin the official Hugging Face mirror by commit rather than GitHub's mutable
   # `asr-models` release tag (whose tarball is overwritten in place). Symlinking
   # via linkFarm also keeps the fixed-output files live across stdenv rebuilds

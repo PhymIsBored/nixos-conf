@@ -15,9 +15,6 @@
     ./modules/syncthing.nix
     ./modules/hermes-brain.nix
     inputs.hermes-agent.nixosModules.default
-    # Temporary: nixos-unstable anki-26.11 is missing meteorjson in UV_FIND_LINKS
-    # (fixed in NixOS/nixpkgs#607184). Drop once it reaches nixos-unstable.
-    (import ./modules/master-overrides.nix [ "anki" ] { addToSystemPackages = false; })
   ];
 
   ## nix ######################################################################
